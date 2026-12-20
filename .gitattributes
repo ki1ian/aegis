@@ -1,0 +1,16 @@
+# Store text files with LF line endings in the repository, whatever the OS.
+* text=auto eol=lf
+
+# Windows scripts need CRLF to run correctly.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell scripts must keep LF, or they fail on macOS and Linux.
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.jar binary
