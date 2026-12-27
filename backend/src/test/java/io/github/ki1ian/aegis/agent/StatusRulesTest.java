@@ -3,15 +3,25 @@ package io.github.ki1ian.aegis.agent;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.ki1ian.aegis.event.EventType;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class StatusRulesTest {
+
+  private static final QuietLimits LIMITS =
+      new QuietLimits(
+          Duration.ofMinutes(5),
+          Duration.ofMinutes(15),
+          Duration.ofMinutes(30),
+          Duration.ofHours(2),
+          Duration.ofHours(12));
 
   /**
    * Every event in every state. Read a row as: when this event arrives, an agent in the state at
@@ -68,6 +78,37 @@ class StatusRulesTest {
   void aDifferentToolFinishingLeavesTheAgentWaiting() {
     assertThat(StatusRules.next(AgentState.WAITING, EventType.TOOL_FINISHED, false))
         .isEqualTo(AgentState.WAITING);
+  }
+
+  /** One second before the limit nothing happens. At the limit the state changes. */
+  @ParameterizedTest(name = "{0} after {1} becomes {3} when quiet for {2}")
+  @CsvSource({
+    "active,      task.started,   PT5M,  lost_signal",
+    "active,      tool.finished,  PT5M,  lost_signal",
+    "active,      tool.started,   PT15M, lost_signal",
+    "idle,        task.completed, PT30M, offline",
+    "lost_signal, task.started,   PT2H,  offline",
+    "lost_signal, tool.started,   PT2H,  offline",
+    "waiting,     input.required, PT12H, offline",
+    "fault,       task.failed,    PT12H, offline",
+  })
+  void silenceChangesTheStateAtTheLimit(
+      String current, String lastEvent, Duration limit, String expected) {
+    AgentState before = AgentState.fromWireName(current);
+    EventType event = EventType.fromWireName(lastEvent).orElseThrow();
+
+    assertThat(StatusRules.afterSilence(before, event, limit.minusSeconds(1), LIMITS))
+        .isEqualTo(before);
+    assertThat(StatusRules.afterSilence(before, event, limit, LIMITS).wireName())
+        .isEqualTo(expected);
+  }
+
+  @Test
+  void anOfflineAgentStaysOffline() {
+    var years = Duration.ofDays(1000);
+
+    assertThat(StatusRules.afterSilence(AgentState.OFFLINE, EventType.AGENT_STOPPED, years, LIMITS))
+        .isEqualTo(AgentState.OFFLINE);
   }
 
   @ParameterizedTest

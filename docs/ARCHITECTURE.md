@@ -52,6 +52,23 @@ An event and the state it leads to are saved in one transaction, so they cannot 
 Events are handled one at a time. That is slower than handling them side by side, but it rules
 out two events overwriting each other's result, and it is far faster than agents send them.
 
+## When an agent goes quiet
+
+An agent that crashed cannot say so. Every 10 seconds, `SilenceCheck` looks for agents that have
+been silent for too long:
+
+| State                       | Silent for | Becomes     |
+| --------------------------- | ---------- | ----------- |
+| active                      | 5 minutes  | lost signal |
+| active, with a tool running | 15 minutes | lost signal |
+| idle                        | 30 minutes | offline     |
+| lost signal                 | 2 hours    | offline     |
+| waiting or fault            | 12 hours   | offline     |
+
+The next event brings the agent straight back. The limits can be changed in `.env`. Each change
+is also written to the event log, as `system.signal_lost` or `system.offline`, so an agent's
+history shows when it went quiet.
+
 ## Database
 
 Two tables, created by the numbered migration files in

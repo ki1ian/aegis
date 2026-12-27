@@ -1,10 +1,11 @@
 package io.github.ki1ian.aegis.agent;
 
 import io.github.ki1ian.aegis.event.EventType;
+import java.time.Duration;
 
 /**
- * The rules that turn events into a state. They only look at what they are given, never at a clock
- * or a database, so every combination is easy to test.
+ * The rules that turn events, and silence, into a state. They only look at what they are given,
+ * never at a clock or a database, so every combination is easy to test.
  */
 final class StatusRules {
 
@@ -25,6 +26,27 @@ final class StatusRules {
       case AGENT_STOPPED -> AgentState.OFFLINE;
       case AGENT_HEARTBEAT -> afterSignOfLife(current);
     };
+  }
+
+  /**
+   * @param lastEvent the agent's last event that was more than a heartbeat
+   * @param quiet how long ago anything was last heard from the agent
+   */
+  static AgentState afterSilence(
+      AgentState current, EventType lastEvent, Duration quiet, QuietLimits limits) {
+    Duration limit =
+        switch (current) {
+          case ACTIVE ->
+              lastEvent == EventType.TOOL_STARTED ? limits.runningTool() : limits.active();
+          case IDLE -> limits.idle();
+          case LOST_SIGNAL -> limits.lostSignal();
+          case WAITING, FAULT -> limits.needsPerson();
+          case OFFLINE -> null;
+        };
+    if (limit == null || quiet.compareTo(limit) < 0) {
+      return current;
+    }
+    return current == AgentState.ACTIVE ? AgentState.LOST_SIGNAL : AgentState.OFFLINE;
   }
 
   /** "Still here" says nothing new, except about an agent that seemed to be gone. */
