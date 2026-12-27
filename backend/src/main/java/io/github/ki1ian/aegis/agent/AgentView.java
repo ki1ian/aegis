@@ -1,5 +1,6 @@
 package io.github.ki1ian.aegis.agent;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
@@ -16,12 +17,12 @@ record AgentView(
     String name,
     boolean renamed,
     String source,
-    String squad,
-    String role,
-    String parentKey,
+    @Schema(types = {"string", "null"}) String squad,
+    @Schema(types = {"string", "null"}) String role,
+    @Schema(types = {"string", "null"}) String parentKey,
     String state,
     Instant stateSince,
     Instant firstSeenAt,
     Instant lastEventAt,
     String lastEventType,
-    String waitingTool) {}
+    @Schema(types = {"string", "null"}) String waitingTool) {}
