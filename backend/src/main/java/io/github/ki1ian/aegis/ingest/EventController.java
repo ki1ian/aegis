@@ -33,6 +33,7 @@ class EventController {
   @ApiResponse(responseCode = "401", description = "The key is missing or wrong")
   @ApiResponse(responseCode = "411", description = "The Content-Length header is missing")
   @ApiResponse(responseCode = "413", description = "The event is larger than 4096 bytes")
+  @ApiResponse(responseCode = "429", description = "Too many events, send it again after a second")
   @PostMapping("/api/v1/events")
   ResponseEntity<Receipt> receive(@Valid @RequestBody EventRequest event) {
     return events.receive(event)

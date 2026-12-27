@@ -68,6 +68,7 @@ fields above either.
 | 401    | The key is missing or wrong                                                      |
 | 411    | The request has no `Content-Length` header                                       |
 | 413    | The event is larger than 4096 bytes                                              |
+| 429    | Too many events at once. Send this one again after a second.                     |
 
 Errors are JSON with a stable `code` for programs and a readable `detail`:
 
