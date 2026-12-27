@@ -13,11 +13,12 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "oxlint --deny-warnings",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings && cd ../tools && oxlint --deny-warnings",
+    "format": "prettier --write . ../tools",
+    "format:check": "prettier --check . ../tools",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:tools": "node --test \"../tools/**/*.test.mjs\""
   },
   "dependencies": {
     "react": "^19.3.1",
