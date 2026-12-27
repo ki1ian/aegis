@@ -26,9 +26,9 @@ public record EventRequest(
     Map<String, Object> payload) {
 
   /** At least one visible character and no control characters, such as line breaks. */
-  static final String TEXT = "\\P{Cntrl}*[^\\s\\p{Cntrl}]\\P{Cntrl}*";
+  public static final String TEXT = "\\P{Cntrl}*[^\\s\\p{Cntrl}]\\P{Cntrl}*";
 
-  static final String TEXT_RULE = "must not be blank or contain control characters";
+  public static final String TEXT_RULE = "must not be blank or contain control characters";
 
   @JsonNaming(SnakeCaseStrategy.class)
   public record Agent(

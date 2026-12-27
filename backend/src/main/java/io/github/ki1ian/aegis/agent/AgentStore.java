@@ -35,9 +35,20 @@ class AgentStore {
         .list();
   }
 
-  /** Names on the board right now. Agents that are offline no longer hold on to theirs. */
+  /**
+   * Names on the board right now, own and chosen ones. Agents that are offline no longer hold on to
+   * theirs.
+   */
   Set<String> namesInUse() {
-    return jdbc.sql("SELECT name FROM agents WHERE state <> 'offline'").query(String.class).set();
+    return jdbc.sql(
+            """
+            SELECT name FROM agents WHERE state <> 'offline'
+            UNION
+            SELECT chosen.name FROM agent_names chosen JOIN agents USING (agent_key)
+            WHERE state <> 'offline'
+            """)
+        .query(String.class)
+        .set();
   }
 
   /** Adds the agent, or replaces its row if there is one. */
