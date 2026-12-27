@@ -16,6 +16,15 @@ agent tools -> adapters -> ingestion API -> PostgreSQL -> live stream -> browser
 Events are the source of truth. Each agent's state is derived from its events and can
 be rebuilt from them at any time, and the UI only displays it.
 
+## Receiving events
+
+`POST /api/v1/events` takes one event in the format described in [EVENTS.md](EVENTS.md). A
+request passes three checks before anything is stored:
+
+1. The sender knows the API key and the request is at most 4096 bytes.
+2. Every field has the right shape, and the event type is known.
+3. Only the details listed for that type are kept. The rest is dropped.
+
 ## Database
 
 Two tables, created by the numbered migration files in

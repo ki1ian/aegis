@@ -37,8 +37,9 @@ Maven does not need to be installed: the backend ships with the Maven Wrapper
 
 ### Configuration
 
-Copy `.env.example` to `.env` and set `DB_PASSWORD` to any password. `.env` is ignored by
-git and must never be committed.
+Copy `.env.example` to `.env` and fill in the two empty values: any password for
+`DB_PASSWORD`, and any random text of 16 characters or more for `API_KEY`. `.env` is ignored
+by git and must never be committed.
 
 ### Database
 
@@ -61,6 +62,18 @@ mvnw.cmd verify        # Windows (Command Prompt or PowerShell)
 ```
 
 If formatting fails, `./mvnw spotless:apply` fixes it.
+
+### Send a test event
+
+With the database and the server running, from the repository root:
+
+```bash
+curl -i http://localhost:8080/api/v1/events -H "X-Aegis-Key: YOUR_API_KEY" -H "Content-Type: application/json" -d "@docs/examples/event.json"
+```
+
+On Windows, type `curl.exe` instead of `curl`. The first call answers `201` and `stored`.
+Sending the same event again answers `200` and `duplicate`. The format is described in
+[docs/EVENTS.md](docs/EVENTS.md).
 
 ### Frontend
 

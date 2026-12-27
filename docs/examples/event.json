@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "event_id": "0f8e2c1a-5b7d-4c3e-9a21-7d4e5f6a8b90",
+  "occurred_at": "2026-12-27T21:00:41Z",
+  "source": "example",
+  "agent": {
+    "key": "example:3f2a9c1e",
+    "name": "KESTREL",
+    "squad": "aegis"
+  },
+  "type": "input.required",
+  "payload": { "kind": "approval", "tool": "Bash" }
+}

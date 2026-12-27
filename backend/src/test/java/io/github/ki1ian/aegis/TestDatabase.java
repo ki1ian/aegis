@@ -11,7 +11,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * <p>Use the same image as {@code compose.yaml}, so tests run against the database people run.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class TestDatabase {
+public class TestDatabase {
 
   @Bean
   @ServiceConnection
