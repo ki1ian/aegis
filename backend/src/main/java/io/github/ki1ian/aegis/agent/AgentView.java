@@ -12,7 +12,7 @@ import tools.jackson.databind.annotation.JsonNaming;
  * @param renamed whether a person chose the name
  */
 @JsonNaming(SnakeCaseStrategy.class)
-record AgentView(
+public record AgentView(
     String key,
     String name,
     boolean renamed,

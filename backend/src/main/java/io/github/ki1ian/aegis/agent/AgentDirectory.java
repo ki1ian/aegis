@@ -6,12 +6,14 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /** Looks agents up for people, and remembers the names people give them. */
 @Repository
-class AgentDirectory {
+public class AgentDirectory {
 
   private static final String SELECT_AGENTS =
       """
@@ -20,13 +22,22 @@ class AgentDirectory {
       """;
 
   private final JdbcClient jdbc;
+  private final ApplicationEventPublisher publisher;
 
-  AgentDirectory(JdbcClient jdbc) {
+  AgentDirectory(JdbcClient jdbc, ApplicationEventPublisher publisher) {
     this.jdbc = jdbc;
+    this.publisher = publisher;
   }
 
-  List<AgentView> findAll() {
+  public List<AgentView> findAll() {
     return jdbc.sql(SELECT_AGENTS + "ORDER BY a.first_seen_at, a.agent_key")
+        .query(AgentDirectory::toView)
+        .list();
+  }
+
+  public List<AgentView> findAll(Set<String> keys) {
+    return jdbc.sql(SELECT_AGENTS + "WHERE a.agent_key IN (:keys)")
+        .param("keys", keys)
         .query(AgentDirectory::toView)
         .list();
   }
@@ -46,11 +57,13 @@ class AgentDirectory {
             """)
         .params(key, name)
         .update();
+    publisher.publishEvent(new AgentChanged(key));
   }
 
   /** Goes back to the agent's own name. */
   void forgetChosenName(String key) {
     jdbc.sql("DELETE FROM agent_names WHERE agent_key = ?").param(key).update();
+    publisher.publishEvent(new AgentChanged(key));
   }
 
   private static AgentView toView(ResultSet row, int rowNumber) throws SQLException {

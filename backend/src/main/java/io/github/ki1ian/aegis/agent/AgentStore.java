@@ -9,6 +9,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -17,9 +18,11 @@ import org.springframework.stereotype.Repository;
 class AgentStore {
 
   private final JdbcClient jdbc;
+  private final ApplicationEventPublisher publisher;
 
-  AgentStore(JdbcClient jdbc) {
+  AgentStore(JdbcClient jdbc, ApplicationEventPublisher publisher) {
     this.jdbc = jdbc;
+    this.publisher = publisher;
   }
 
   Optional<Agent> find(String key) {
@@ -84,6 +87,7 @@ class AgentStore {
         .param("lastEventType", agent.lastEventType().wireName())
         .param("waitingTool", agent.waitingTool())
         .update();
+    publisher.publishEvent(new AgentChanged(agent.key()));
   }
 
   private static Agent toAgent(ResultSet row, int rowNumber) throws SQLException {

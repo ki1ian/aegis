@@ -87,6 +87,26 @@ here stays when the agent's tool sends another one.
 The event log comes in pages of 50 (`limit`, at most 200). Each page says in `next_before` what to
 send as `before` to get the next one.
 
+## Live updates
+
+`GET /api/v1/stream` is a connection that stays open (Server-Sent Events, which browsers support
+without a library). The server sends two kinds of messages through it, both with the same fields,
+`agents` and `events`:
+
+- `snapshot` comes first and holds every agent and the newest 100 events.
+- `update` follows whenever something changed, at most four times per second. It holds only the
+  agents that changed, each complete, and the new events, at most the newest 100.
+
+A client replaces what it has when a `snapshot` arrives, and merges an `update` by agent `key`.
+After a lost connection the browser connects again by itself and gets a new snapshot, so there is
+nothing to catch up on. Events that did not fit can be read from `GET /api/v1/events`.
+
+Each connection has its own queue. A client that reads too slowly is disconnected instead of
+holding up the others. When nothing happens, a comment is sent every 15 seconds to notice
+connections that are gone.
+
+To watch it: `curl -N http://localhost:8080/api/v1/stream`
+
 ## API reference
 
 [openapi.yaml](openapi.yaml) describes every request and answer in the OpenAPI format, which many
