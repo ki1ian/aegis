@@ -1,4 +1,4 @@
-package io.github.ki1ian.aegis.event;
+package io.github.ki1ian.aegis.ingest;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import io.github.ki1ian.aegis.agent.AgentTracker;
+import io.github.ki1ian.aegis.event.EventStore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -39,19 +41,21 @@ class EventEndpointTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private EventStore store;
+  @MockitoBean private AgentTracker agents;
 
   @Test
   void answersCreatedForANewEvent() throws Exception {
-    when(store.save(any(), any(), any())).thenReturn(true);
+    when(store.save(any(), any(), any(), any())).thenReturn(true);
 
     send(VALID).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("stored"));
   }
 
   @Test
   void answersOkForARepeatedEvent() throws Exception {
-    when(store.save(any(), any(), any())).thenReturn(false);
+    when(store.save(any(), any(), any(), any())).thenReturn(false);
 
     send(VALID).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("duplicate"));
+    verifyNoInteractions(agents);
   }
 
   @Test

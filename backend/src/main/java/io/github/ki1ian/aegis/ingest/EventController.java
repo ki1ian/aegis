@@ -1,5 +1,6 @@
-package io.github.ki1ian.aegis.event;
+package io.github.ki1ian.aegis.ingest;
 
+import io.github.ki1ian.aegis.event.EventRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
