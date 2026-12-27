@@ -1,6 +1,5 @@
 package io.github.ki1ian.aegis.event;
 
-import io.github.ki1ian.aegis.event.EventHistory.StoredEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
