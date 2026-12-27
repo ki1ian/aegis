@@ -1,0 +1,459 @@
+openapi: 3.1.0
+info:
+  title: Aegis API
+  description: Receives events from agents and tells what the agents are doing.
+  license:
+    name: MIT
+    identifier: MIT
+  version: v1
+servers:
+- url: /
+paths:
+  /api/v1/agents/{key}/name:
+    put:
+      tags:
+      - Agents
+      summary: Give an agent a name
+      description: The name stays when the agent's tool sends another one.
+      operationId: rename
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewName"
+        required: true
+      responses:
+        "200":
+          description: The renamed agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentView"
+        "404":
+          description: There is no agent with this key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          description: "The name is empty, too long or has control characters"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    delete:
+      tags:
+      - Agents
+      summary: Go back to the agent's own name
+      operationId: forgetChosenName
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: "The agent, under its own name"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentView"
+        "404":
+          description: There is no agent with this key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/events:
+    get:
+      tags:
+      - Events
+      summary: "Read the event log, newest first"
+      operationId: page
+      parameters:
+      - name: agent
+        in: query
+        description: Only events of the agent with this key
+        required: false
+        schema:
+          type: string
+      - name: before
+        in: query
+        description: The next_before of the previous page. Leave out for the newest
+          events
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 200
+          minimum: 1
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+        "400":
+          description: A parameter is out of range
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+    post:
+      tags:
+      - Events
+      summary: Send one event
+      description: "Safe to repeat: an event_id is stored once."
+      operationId: receive
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventRequest"
+        required: true
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "200":
+          description: "Already stored before, nothing changed"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: The event breaks a rule
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: The key is missing or wrong
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "411":
+          description: The Content-Length header is missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: The event is larger than 4096 bytes
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+      - ingestionKey: []
+  /api/v1/agents:
+    get:
+      tags:
+      - Agents
+      summary: List all agents with their current state
+      operationId: all
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentList"
+  /api/v1/agents/{key}:
+    get:
+      tags:
+      - Agents
+      summary: Read one agent
+      operationId: one
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentView"
+        "404":
+          description: There is no agent with this key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  schemas:
+    NewName:
+      type: object
+      properties:
+        name:
+          type: string
+          description: must not be blank or contain control characters
+          example: Reviewer
+          maxLength: 100
+          minLength: 0
+      required:
+      - name
+    AgentView:
+      type: object
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        renamed:
+          type: boolean
+        source:
+          type: string
+        squad:
+          type:
+          - string
+          - "null"
+        role:
+          type:
+          - string
+          - "null"
+        parent_key:
+          type:
+          - string
+          - "null"
+        state:
+          type: string
+          enum:
+          - active
+          - idle
+          - waiting
+          - fault
+          - lost_signal
+          - offline
+        state_since:
+          type: string
+          format: date-time
+        first_seen_at:
+          type: string
+          format: date-time
+        last_event_at:
+          type: string
+          format: date-time
+        last_event_type:
+          type: string
+        waiting_tool:
+          type:
+          - string
+          - "null"
+      required:
+      - first_seen_at
+      - key
+      - last_event_at
+      - last_event_type
+      - name
+      - parent_key
+      - renamed
+      - role
+      - source
+      - squad
+      - state
+      - state_since
+      - waiting_tool
+    Agent:
+      type: object
+      properties:
+        key:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 200
+          minLength: 0
+        name:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 100
+          minLength: 0
+        squad:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 100
+          minLength: 0
+        role:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 100
+          minLength: 0
+        parent_key:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 200
+          minLength: 0
+      required:
+      - key
+    EventRequest:
+      type: object
+      example:
+        schema_version: 1
+        event_id: 0f8e2c1a-5b7d-4c3e-9a21-7d4e5f6a8b90
+        occurred_at: 2026-12-27T21:00:41Z
+        source: example
+        agent:
+          key: example:3f2a9c1e
+          name: KESTREL
+          squad: aegis
+        type: input.required
+        payload:
+          kind: approval
+          tool: Bash
+      properties:
+        schema_version:
+          type: integer
+          format: int32
+        event_id:
+          type: string
+          format: uuid
+        occurred_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+          description: must not be blank or contain control characters
+          maxLength: 50
+          minLength: 0
+        agent:
+          $ref: "#/components/schemas/Agent"
+        type:
+          type: string
+          enum:
+          - agent.started
+          - agent.heartbeat
+          - agent.stopped
+          - task.started
+          - task.completed
+          - task.failed
+          - task.interrupted
+          - tool.started
+          - tool.finished
+          - input.required
+          - input.resolved
+        payload:
+          type: object
+          additionalProperties: {}
+          description: "Extra details. Each type allows only some, see docs/EVENTS.md."
+      required:
+      - agent
+      - event_id
+      - occurred_at
+      - schema_version
+      - source
+      - type
+    Receipt:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    Page:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoredEvent"
+        next_before:
+          type:
+          - integer
+          - "null"
+          format: int64
+      required:
+      - events
+      - next_before
+    StoredEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        event_id:
+          type: string
+          format: uuid
+        occurred_at:
+          type: string
+          format: date-time
+        received_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+        agent_key:
+          type: string
+        type:
+          type: string
+        payload:
+          type: object
+          additionalProperties: {}
+      required:
+      - agent_key
+      - event_id
+      - id
+      - occurred_at
+      - payload
+      - received_at
+      - source
+      - type
+    AgentList:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentView"
+      required:
+      - agents
+    FieldProblem:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    Problem:
+      type: object
+      properties:
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldProblem"
+  securitySchemes:
+    ingestionKey:
+      type: apiKey
+      description: The API_KEY from the server's .env file.
+      name: X-Aegis-Key
+      in: header

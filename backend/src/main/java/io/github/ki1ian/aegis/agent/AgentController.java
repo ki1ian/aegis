@@ -1,6 +1,9 @@
 package io.github.ki1ian.aegis.agent;
 
 import io.github.ki1ian.aegis.event.EventRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -25,16 +28,29 @@ class AgentController {
     this.agents = agents;
   }
 
+  @Operation(tags = "Agents", summary = "List all agents with their current state")
   @GetMapping
   AgentList all() {
     return new AgentList(agents.findAll());
   }
 
+  @Operation(tags = "Agents", summary = "Read one agent")
+  @ApiResponse(responseCode = "200", description = "The agent")
+  @ApiResponse(responseCode = "404", description = "There is no agent with this key")
   @GetMapping("/{key}")
   AgentView one(@PathVariable String key) {
     return agents.find(key).orElseThrow(UnknownAgentException::new);
   }
 
+  @Operation(
+      tags = "Agents",
+      summary = "Give an agent a name",
+      description = "The name stays when the agent's tool sends another one.")
+  @ApiResponse(responseCode = "200", description = "The renamed agent")
+  @ApiResponse(responseCode = "404", description = "There is no agent with this key")
+  @ApiResponse(
+      responseCode = "400",
+      description = "The name is empty, too long or has control characters")
   @PutMapping("/{key}/name")
   AgentView rename(@PathVariable String key, @Valid @RequestBody NewName newName) {
     one(key); // Refuses a key that no agent has.
@@ -42,6 +58,9 @@ class AgentController {
     return one(key);
   }
 
+  @Operation(tags = "Agents", summary = "Go back to the agent's own name")
+  @ApiResponse(responseCode = "200", description = "The agent, under its own name")
+  @ApiResponse(responseCode = "404", description = "There is no agent with this key")
   @DeleteMapping("/{key}/name")
   AgentView forgetChosenName(@PathVariable String key) {
     agents.forgetChosenName(key);
@@ -52,7 +71,8 @@ class AgentController {
   record AgentList(List<AgentView> agents) {}
 
   record NewName(
-      @NotNull
+      @Schema(example = "Reviewer")
+          @NotNull
           @Size(max = 100)
           @Pattern(regexp = EventRequest.TEXT, message = EventRequest.TEXT_RULE)
           String name) {}

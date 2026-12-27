@@ -77,6 +77,9 @@ Sending the same event again answers `200` and `duplicate`. The format is descri
 
 To see the result, open <http://localhost:8080/api/v1/agents> in a browser.
 
+The page <http://localhost:8080/api/docs> lists every request the server understands and lets you
+try them, including sending events.
+
 ### Frontend
 
 ```bash

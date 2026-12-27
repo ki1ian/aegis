@@ -87,6 +87,18 @@ here stays when the agent's tool sends another one.
 The event log comes in pages of 50 (`limit`, at most 200). Each page says in `next_before` what to
 send as `before` to get the next one.
 
+## API reference
+
+[openapi.yaml](openapi.yaml) describes every request and answer in the OpenAPI format, which many
+tools can read. It is generated from the controllers, and a test fails when the file and the code
+disagree. After changing the API, update the file from `backend/`:
+
+```bash
+./mvnw test -Dtest=ApiReferenceTest -Dopenapi.update=true
+```
+
+The running server shows the same reference as a web page at `/api/docs`.
+
 ## Database
 
 Three tables, created by the numbered migration files in
