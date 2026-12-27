@@ -69,15 +69,35 @@ The next event brings the agent straight back. The limits can be changed in `.en
 is also written to the event log, as `system.signal_lost` or `system.offline`, so an agent's
 history shows when it went quiet.
 
+## Reading agents and events
+
+| Request                            | Answer                                                 |
+| ---------------------------------- | ------------------------------------------------------ |
+| `GET /api/v1/agents`               | Every agent with its current state                     |
+| `GET /api/v1/agents/{key}`         | One agent                                              |
+| `PUT /api/v1/agents/{key}/name`    | Gives the agent a name, sent as `{"name": "REVIEWER"}` |
+| `DELETE /api/v1/agents/{key}/name` | Goes back to the agent's own name                      |
+| `GET /api/v1/events`               | The event log, newest first, optionally `?agent={key}` |
+
+These need no key, because the server only listens on this machine by default.
+
+A `{key}` with special characters is percent-encoded, so `team/1` becomes `team%2F1`. A name chosen
+here stays when the agent's tool sends another one.
+
+The event log comes in pages of 50 (`limit`, at most 200). Each page says in `next_before` what to
+send as `before` to get the next one.
+
 ## Database
 
-Two tables, created by the numbered migration files in
+Three tables, created by the numbered migration files in
 `backend/src/main/resources/db/migration`. Flyway runs any new ones when the server starts.
 
 - `events` is the log. Rows are only added, never changed. Each event has an id chosen by its
   sender, and the table accepts that id once, so a sender can safely retry.
 - `agents` holds one row per agent with its current state: active, idle, waiting, fault, lost
   signal or offline.
+- `agent_names` holds the names people chose. It is separate because a rename is not an event:
+  rebuilding `agents` from the log must not lose it.
 
 Two clocks are stored for every event. `occurred_at` comes from the sender and is only
 displayed. `received_at` comes from the server and drives the timers, so a machine with a

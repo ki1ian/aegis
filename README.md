@@ -75,6 +75,8 @@ On Windows, type `curl.exe` instead of `curl`. The first call answers `201` and 
 Sending the same event again answers `200` and `duplicate`. The format is described in
 [docs/EVENTS.md](docs/EVENTS.md).
 
+To see the result, open <http://localhost:8080/api/v1/agents> in a browser.
+
 ### Frontend
 
 ```bash
