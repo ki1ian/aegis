@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -26,6 +27,12 @@ class AgentStore {
         .param(key)
         .query(AgentStore::toAgent)
         .optional();
+  }
+
+  List<Agent> findAllNotOffline() {
+    return jdbc.sql("SELECT * FROM agents WHERE state <> 'offline' ORDER BY agent_key")
+        .query(AgentStore::toAgent)
+        .list();
   }
 
   /** Names on the board right now. Agents that are offline no longer hold on to theirs. */

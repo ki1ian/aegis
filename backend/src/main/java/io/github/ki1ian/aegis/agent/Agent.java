@@ -23,4 +23,22 @@ public record Agent(
     Instant firstSeenAt,
     Instant lastEventAt,
     EventType lastEventType,
-    String waitingTool) {}
+    String waitingTool) {
+
+  /** The same agent after silence, not an event, changed its state. */
+  Agent movedTo(AgentState newState, Instant now) {
+    return new Agent(
+        key,
+        source,
+        name,
+        squad,
+        role,
+        parentKey,
+        newState,
+        now,
+        firstSeenAt,
+        lastEventAt,
+        lastEventType,
+        null);
+  }
+}

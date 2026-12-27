@@ -3,6 +3,7 @@ package io.github.ki1ian.aegis.event;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
@@ -62,5 +63,23 @@ public class EventStore {
             .param("payload", json.writeValueAsString(payload))
             .update();
     return rowsAdded == 1;
+  }
+
+  /**
+   * Records something the server noticed itself, such as an agent going silent, so that it shows up
+   * in the agent's history. Senders cannot use these types.
+   */
+  public void saveSystemEvent(String type, String agentKey, Instant now) {
+    jdbc.sql(
+            """
+            INSERT INTO events (event_id, schema_version, occurred_at, received_at, source,
+                                agent_key, type)
+            VALUES (:eventId, 1, :now, :now, 'system', :agentKey, :type)
+            """)
+        .param("eventId", UUID.randomUUID())
+        .param("now", now.atOffset(ZoneOffset.UTC))
+        .param("agentKey", agentKey)
+        .param("type", type)
+        .update();
   }
 }
