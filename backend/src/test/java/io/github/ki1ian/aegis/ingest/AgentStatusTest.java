@@ -1,0 +1,210 @@
+package io.github.ki1ian.aegis.ingest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
+import io.github.ki1ian.aegis.TestDatabase;
+import io.github.ki1ian.aegis.event.EventRequest;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Events go in, and the agents table shows the right state. The clock is under test control. */
+@SpringBootTest
+@Import(TestDatabase.class)
+@Tag("database")
+@Transactional
+class AgentStatusTest {
+
+  @Autowired private EventService events;
+  @Autowired private JdbcClient jdbc;
+  @MockitoBean private Clock clock;
+
+  @BeforeEach
+  void startTheClock() {
+    at("21:00:00");
+  }
+
+  @Test
+  void followsASessionFromStartToFinish() {
+    send("test:1", "agent.started");
+    assertState("test:1", "idle", "21:00:00");
+
+    at("21:00:30");
+    send("test:1", "task.started");
+    assertState("test:1", "active", "21:00:30");
+
+    at("21:00:40");
+    send("test:1", "tool.started", Map.of("tool", "Bash"));
+    // Still active, so the state began earlier.
+    assertState("test:1", "active", "21:00:30");
+
+    at("21:00:41");
+    send("test:1", "input.required", Map.of("kind", "approval", "tool", "Bash"));
+    assertState("test:1", "waiting", "21:00:41");
+
+    at("21:03:10");
+    send("test:1", "tool.finished", Map.of("tool", "Bash", "outcome", "ok"));
+    assertState("test:1", "active", "21:03:10");
+
+    at("21:05:00");
+    send("test:1", "task.completed");
+    assertState("test:1", "idle", "21:05:00");
+  }
+
+  @Test
+  void keepsWaitingWhenADifferentToolFinishes() {
+    send("test:1", "input.required", Map.of("kind", "approval", "tool", "Bash"));
+
+    send("test:1", "tool.finished", Map.of("tool", "Read", "outcome", "ok"));
+    assertThat(column("test:1", "state")).isEqualTo("waiting");
+
+    send("test:1", "tool.finished", Map.of("tool", "Bash", "outcome", "ok"));
+    assertThat(column("test:1", "state")).isEqualTo("active");
+    assertThat(column("test:1", "waiting_tool")).isNull();
+  }
+
+  @Test
+  void aFinishedToolWithoutANameCountsAsTheAnswer() {
+    send("test:1", "input.required", Map.of("kind", "approval", "tool", "Bash"));
+
+    send("test:1", "tool.finished");
+
+    assertThat(column("test:1", "state")).isEqualTo("active");
+  }
+
+  @Test
+  void aSubAgentsEventKeepsItsParentAlive() {
+    send("test:1", "tool.started", Map.of("tool", "Agent"));
+
+    at("21:04:00");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, "Explore", "test:1"), "task.started");
+
+    assertThat(time("test:1", "last_event_at")).isEqualTo(clock.instant());
+    // The parent's own last event is still the running tool.
+    assertThat(column("test:1", "last_event_type")).isEqualTo("tool.started");
+    assertState("test:1", "active", "21:00:00");
+  }
+
+  @Test
+  void aSubAgentBringsALostParentBack() {
+    send("test:1", "task.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "agent.started");
+    jdbc.sql("UPDATE agents SET state = 'lost_signal' WHERE agent_key = 'test:1'").update();
+
+    // Only the sub-agent's first event named its parent. Later ones still count for it.
+    send("test:1:a", "task.started");
+
+    assertThat(column("test:1", "state")).isEqualTo("active");
+  }
+
+  @Test
+  void aSubAgentMayAppearBeforeItsParent() {
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "agent.started");
+
+    assertThat(jdbc.sql("SELECT agent_key FROM agents").query(String.class).list())
+        .containsExactly("test:1:a");
+  }
+
+  @Test
+  void aHeartbeatRestartsTheQuietTimerAndNothingElse() {
+    send("test:1", "tool.started", Map.of("tool", "Bash"));
+
+    at("21:02:00");
+    send("test:1", "agent.heartbeat");
+
+    assertState("test:1", "active", "21:00:00");
+    assertThat(time("test:1", "last_event_at")).isEqualTo(clock.instant());
+    assertThat(column("test:1", "last_event_type")).isEqualTo("tool.started");
+  }
+
+  @Test
+  void remembersDetailsThatLaterEventsLeaveOut() {
+    sendAs(new EventRequest.Agent("test:1", "KESTREL", "aegis", "main", null), "agent.started");
+    send("test:1", "task.started");
+
+    assertThat(column("test:1", "name")).isEqualTo("KESTREL");
+    assertThat(column("test:1", "squad")).isEqualTo("aegis");
+    assertThat(column("test:1", "role")).isEqualTo("main");
+  }
+
+  @Test
+  void givesANamelessAgentANameAndKeepsIt() {
+    send("test:1", "agent.started");
+    String name = column("test:1", "name");
+    send("test:1", "task.started");
+
+    assertThat(name).isNotBlank();
+    assertThat(column("test:1", "name")).isEqualTo(name);
+  }
+
+  @Test
+  void aRepeatedEventChangesNothing() {
+    EventRequest started = event(agent("test:1"), "task.started", Map.of());
+    events.receive(started);
+    send("test:1", "task.completed");
+
+    events.receive(started);
+
+    assertThat(column("test:1", "state")).isEqualTo("idle");
+  }
+
+  private void at(String time) {
+    when(clock.instant()).thenReturn(onTheDay(time));
+  }
+
+  private static Instant onTheDay(String time) {
+    return Instant.parse("2026-12-27T" + time + "Z");
+  }
+
+  private void send(String key, String type) {
+    send(key, type, Map.of());
+  }
+
+  private void send(String key, String type, Map<String, Object> payload) {
+    events.receive(event(agent(key), type, payload));
+  }
+
+  private void sendAs(EventRequest.Agent agent, String type) {
+    events.receive(event(agent, type, Map.of()));
+  }
+
+  private static EventRequest.Agent agent(String key) {
+    return new EventRequest.Agent(key, null, null, null, null);
+  }
+
+  /** The sender's clock is wrong on purpose. It must not matter. */
+  private static EventRequest event(
+      EventRequest.Agent agent, String type, Map<String, Object> payload) {
+    OffsetDateTime wrongTime = OffsetDateTime.parse("2020-01-01T00:00:00Z");
+    return new EventRequest(1, UUID.randomUUID(), wrongTime, "test", agent, type, payload);
+  }
+
+  private void assertState(String key, String state, String since) {
+    assertThat(column(key, "state")).isEqualTo(state);
+    assertThat(time(key, "state_since")).isEqualTo(onTheDay(since));
+  }
+
+  private String column(String key, String column) {
+    return (String) row(key).get(column);
+  }
+
+  private Instant time(String key, String column) {
+    return ((java.sql.Timestamp) row(key).get(column)).toInstant();
+  }
+
+  private Map<String, Object> row(String key) {
+    return jdbc.sql("SELECT * FROM agents WHERE agent_key = ?").param(key).query().singleRow();
+  }
+}

@@ -1,8 +1,9 @@
-package io.github.ki1ian.aegis.event;
+package io.github.ki1ian.aegis.ingest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.ki1ian.aegis.TestDatabase;
+import io.github.ki1ian.aegis.event.EventRequest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;

@@ -25,6 +25,33 @@ request passes three checks before anything is stored:
 2. Every field has the right shape, and the event type is known.
 3. Only the details listed for that type are kept. The rest is dropped.
 
+## From events to a state
+
+Agents never report a state. They report what happened, and `StatusRules` decides what that
+means:
+
+| Event                                                             | The agent is now                              |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| `agent.started`, `task.completed`, `task.interrupted`             | idle                                          |
+| `task.started`, `tool.started`, `tool.finished`, `input.resolved` | active                                        |
+| `input.required`                                                  | waiting                                       |
+| `task.failed`                                                     | fault                                         |
+| `agent.stopped`                                                   | offline                                       |
+| `agent.heartbeat`                                                 | unchanged, or back from being lost or offline |
+
+Three details:
+
+- The first event creates the agent, whatever its type. There is no registration step, so a
+  tool that never reports a start still shows up.
+- An event from a sub-agent also counts as a heartbeat for its parent, which can be silent for
+  a long time while its sub-agents work.
+- When an agent waits for approval of one tool and a different tool finishes, it keeps waiting.
+  Agents run tools side by side, and a question must not disappear unanswered.
+
+An event and the state it leads to are saved in one transaction, so they cannot disagree.
+Events are handled one at a time. That is slower than handling them side by side, but it rules
+out two events overwriting each other's result, and it is far faster than agents send them.
+
 ## Database
 
 Two tables, created by the numbered migration files in

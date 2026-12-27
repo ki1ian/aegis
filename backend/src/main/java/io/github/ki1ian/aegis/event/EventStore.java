@@ -1,5 +1,7 @@
 package io.github.ki1ian.aegis.event;
 
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -8,6 +10,9 @@ import tools.jackson.databind.ObjectMapper;
 /** Writes events to the {@code events} table. */
 @Repository
 public class EventStore {
+
+  /** Any fixed number works, as long as nothing else in this database locks the same one. */
+  private static final long INGESTION_LOCK = 1;
 
   private final JdbcClient jdbc;
   private final ObjectMapper json;
@@ -18,24 +23,35 @@ public class EventStore {
   }
 
   /**
+   * Lets one event through at a time, until the current transaction ends. Without this, two events
+   * about one agent could both read its old state, and one change would be lost. It also makes the
+   * order of the ids the order in which events took effect.
+   */
+  public void waitForTurn() {
+    jdbc.sql("SELECT pg_advisory_xact_lock(?)").param(INGESTION_LOCK).query().singleRow();
+  }
+
+  /**
    * Saves the event unless its id is already there. The database decides, in one step, so two
    * copies arriving at the same moment cannot both be stored.
    *
    * @return true if a row was added
    */
-  boolean save(EventRequest event, EventType type, Map<String, Object> payload) {
+  public boolean save(
+      EventRequest event, EventType type, Map<String, Object> payload, Instant receivedAt) {
     int rowsAdded =
         jdbc.sql(
                 """
-                INSERT INTO events (event_id, schema_version, occurred_at, source, agent_key,
+                INSERT INTO events (event_id, schema_version, occurred_at, received_at, source, agent_key,
                                     agent_name, agent_role, squad, parent_key, type, payload)
-                VALUES (:eventId, :schemaVersion, :occurredAt, :source, :agentKey,
+                VALUES (:eventId, :schemaVersion, :occurredAt, :receivedAt, :source, :agentKey,
                         :agentName, :agentRole, :squad, :parentKey, :type, :payload::jsonb)
                 ON CONFLICT (event_id) DO NOTHING
                 """)
             .param("eventId", event.eventId())
             .param("schemaVersion", event.schemaVersion())
             .param("occurredAt", event.occurredAt())
+            .param("receivedAt", receivedAt.atOffset(ZoneOffset.UTC))
             .param("source", event.source())
             .param("agentKey", event.agent().key())
             .param("agentName", event.agent().name())

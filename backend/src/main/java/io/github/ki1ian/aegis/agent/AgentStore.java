@@ -1,0 +1,94 @@
+package io.github.ki1ian.aegis.agent;
+
+import io.github.ki1ian.aegis.event.EventType;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Reads and writes the {@code agents} table. */
+@Repository
+class AgentStore {
+
+  private final JdbcClient jdbc;
+
+  AgentStore(JdbcClient jdbc) {
+    this.jdbc = jdbc;
+  }
+
+  Optional<Agent> find(String key) {
+    return jdbc.sql("SELECT * FROM agents WHERE agent_key = ?")
+        .param(key)
+        .query(AgentStore::toAgent)
+        .optional();
+  }
+
+  /** Names on the board right now. Agents that are offline no longer hold on to theirs. */
+  Set<String> namesInUse() {
+    return jdbc.sql("SELECT name FROM agents WHERE state <> 'offline'").query(String.class).set();
+  }
+
+  /** Adds the agent, or replaces its row if there is one. */
+  void save(Agent agent) {
+    jdbc.sql(
+            """
+            INSERT INTO agents (agent_key, source, name, squad, role, parent_key, state, state_since,
+                                first_seen_at, last_event_at, last_event_type, waiting_tool)
+            VALUES (:key, :source, :name, :squad, :role, :parentKey, :state, :stateSince,
+                    :firstSeenAt, :lastEventAt, :lastEventType, :waitingTool)
+            ON CONFLICT (agent_key) DO UPDATE SET
+                source = excluded.source,
+                name = excluded.name,
+                squad = excluded.squad,
+                role = excluded.role,
+                parent_key = excluded.parent_key,
+                state = excluded.state,
+                state_since = excluded.state_since,
+                last_event_at = excluded.last_event_at,
+                last_event_type = excluded.last_event_type,
+                waiting_tool = excluded.waiting_tool
+            """)
+        .param("key", agent.key())
+        .param("source", agent.source())
+        .param("name", agent.name())
+        .param("squad", agent.squad())
+        .param("role", agent.role())
+        .param("parentKey", agent.parentKey())
+        .param("state", agent.state().wireName())
+        .param("stateSince", utc(agent.stateSince()))
+        .param("firstSeenAt", utc(agent.firstSeenAt()))
+        .param("lastEventAt", utc(agent.lastEventAt()))
+        .param("lastEventType", agent.lastEventType().wireName())
+        .param("waitingTool", agent.waitingTool())
+        .update();
+  }
+
+  private static Agent toAgent(ResultSet row, int rowNumber) throws SQLException {
+    return new Agent(
+        row.getString("agent_key"),
+        row.getString("source"),
+        row.getString("name"),
+        row.getString("squad"),
+        row.getString("role"),
+        row.getString("parent_key"),
+        AgentState.fromWireName(row.getString("state")),
+        instant(row, "state_since"),
+        instant(row, "first_seen_at"),
+        instant(row, "last_event_at"),
+        EventType.fromWireName(row.getString("last_event_type")).orElseThrow(),
+        row.getString("waiting_tool"));
+  }
+
+  private static OffsetDateTime utc(Instant instant) {
+    return instant.atOffset(ZoneOffset.UTC);
+  }
+
+  private static Instant instant(ResultSet row, String column) throws SQLException {
+    return row.getObject(column, OffsetDateTime.class).toInstant();
+  }
+}
