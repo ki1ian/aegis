@@ -5,6 +5,10 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
+# The Maven update tool rewrites this file with CRLF. Storing it exactly like that keeps an update
+# from marking every line as changed.
+backend/mvnw.cmd -text
+
 # Shell scripts must keep LF, or they fail on macOS and Linux.
 mvnw text eol=lf
 *.sh text eol=lf
