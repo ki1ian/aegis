@@ -56,12 +56,13 @@ The tests start their own temporary PostgreSQL, so Docker must be running.
 
 ```bash
 cd backend
-./mvnw verify          # macOS / Linux: build, check formatting, run tests
-mvnw.cmd verify        # Windows (Command Prompt or PowerShell)
 ./mvnw spring-boot:run # start the server on http://localhost:8080
+./mvnw verify          # build, check formatting, run tests
+./mvnw spotless:apply  # fix formatting
 ```
 
-If formatting fails, `./mvnw spotless:apply` fixes it.
+On Windows, type `.\mvnw.cmd` instead of `./mvnw`. The server is running when it prints
+`Started Application`. Stop it with Ctrl+C.
 
 ### Send a test event
 
@@ -80,6 +81,15 @@ To see the result, open <http://localhost:8080/api/v1/agents> in a browser.
 The page <http://localhost:8080/api/docs> lists every request the server understands and lets you
 try them, including sending events.
 
+### Simulator
+
+With the server running, this plays a small fleet of made-up agents. [tools/](tools/README.md)
+describes the larger and the troubled fleet.
+
+```bash
+node tools/simulator/simulator.mjs
+```
+
 ### Frontend
 
 ```bash
@@ -87,6 +97,7 @@ cd frontend
 npm install
 npm run dev            # start the dev server on http://localhost:5173
 npm test               # run the tests
+npm run test:tools     # run the tests of tools/
 npm run lint           # lint
 npm run format         # format with Prettier
 ```
