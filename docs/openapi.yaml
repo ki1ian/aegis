@@ -163,6 +163,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+        "429":
+          description: "Too many events, send it again after a second"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
       security:
       - ingestionKey: []
   /api/v1/stream:

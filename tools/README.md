@@ -15,6 +15,9 @@ node tools/simulator/simulator.mjs trouble  # 12 agents that fail, ask and crash
 
 `--speed 10` plays ten times as fast, and `--help` shows all options. Stop it with Ctrl+C.
 
+The server takes 300 events per second. The large fleet sends about 100, and more with
+`--speed`. To go beyond the limit, set `MAX_EVENTS_PER_SECOND` in `.env` and restart the server.
+
 A crashed agent just goes silent, as it would in real life. The server marks it as lost after
 5 minutes, or 15 while a tool is running. To see that sooner, set `QUIET_ACTIVE=20s` and
 `QUIET_RUNNING_TOOL=40s` in `.env` and restart the server.
