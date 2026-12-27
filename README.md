@@ -16,7 +16,7 @@ approves agents, and it stores metadata only, never prompts or file contents.
 | ----------- | ------------------------------------------------------------ |
 | `backend/`  | Spring Boot service (Java 25, Maven): event ingestion, state |
 | `frontend/` | React + TypeScript dashboard, built with Vite                |
-| `deploy/`   | Docker Compose and cloud deployment files                    |
+| `deploy/`   | Cloud deployment files for the hosted demo                   |
 | `tools/`    | Helper scripts, such as the event forwarder and simulator    |
 | `docs/`     | Project documentation                                        |
 
@@ -28,12 +28,30 @@ These steps work the same on macOS, Windows and Linux.
 
 - [Java 25](https://adoptium.net/) (a JDK, for example Eclipse Temurin)
 - [Node.js 26](https://nodejs.org/) (includes npm)
+- [Docker Desktop](https://docs.docker.com/get-started/get-docker/) (or Docker Engine on
+  Linux), for the database and the database tests
 - Git
 
 Maven does not need to be installed: the backend ships with the Maven Wrapper
 (`mvnw`), which downloads the right Maven version on first use.
 
+### Configuration
+
+Copy `.env.example` to `.env` and set `DB_PASSWORD` to any password. `.env` is ignored by
+git and must never be committed.
+
+### Database
+
+```bash
+docker compose up -d --wait  # start PostgreSQL in the background
+docker compose down          # stop it; the data is kept
+```
+
+The backend creates and updates its tables when it starts.
+
 ### Backend
+
+The tests start their own temporary PostgreSQL, so Docker must be running.
 
 ```bash
 cd backend
@@ -55,16 +73,11 @@ npm run lint           # lint
 npm run format         # format with Prettier
 ```
 
-### Configuration
-
-Copy `.env.example` to `.env` for local settings. `.env` is ignored by git and must
-never be committed.
-
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions
 (`.github/workflows/ci.yml`). A separate, manually started workflow runs the same
-checks on Windows and macOS.
+checks on Windows and macOS, without the database tests.
 
 ## License
 

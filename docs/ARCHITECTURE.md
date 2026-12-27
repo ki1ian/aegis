@@ -16,4 +16,18 @@ agent tools -> adapters -> ingestion API -> PostgreSQL -> live stream -> browser
 Events are the source of truth. Each agent's state is derived from its events and can
 be rebuilt from them at any time, and the UI only displays it.
 
+## Database
+
+Two tables, created by the numbered migration files in
+`backend/src/main/resources/db/migration`. Flyway runs any new ones when the server starts.
+
+- `events` is the log. Rows are only added, never changed. Each event has an id chosen by its
+  sender, and the table accepts that id once, so a sender can safely retry.
+- `agents` holds one row per agent with its current state: active, idle, waiting, fault, lost
+  signal or offline.
+
+Two clocks are stored for every event. `occurred_at` comes from the sender and is only
+displayed. `received_at` comes from the server and drives the timers, so a machine with a
+wrong clock cannot confuse an agent's state.
+
 This document grows as the components are built.
