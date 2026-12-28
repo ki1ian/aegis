@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AttentionList } from '../agents/AttentionList.tsx'
 import { StatusBoard } from '../agents/StatusBoard.tsx'
 import { Feed } from '../events/Feed.tsx'
+import { AgentProfile } from '../profile/AgentProfile.tsx'
 import type { ModuleId } from './layouts.ts'
 import { Planned } from './Planned.tsx'
 
@@ -35,9 +36,7 @@ export const MODULES: Record<ModuleId, Module> = {
   profile: {
     title: 'Agent profile',
     tab: 'Profile',
-    content: (
-      <Planned>Details about the selected agent will be shown here.</Planned>
-    ),
+    content: <AgentProfile />,
   },
   telemetry: {
     title: 'Telemetry',

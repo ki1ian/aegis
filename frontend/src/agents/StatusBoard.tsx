@@ -18,7 +18,7 @@ import {
   type BoardRow,
   type SquadRow,
 } from './rows.ts'
-import { selectAgent, useSelection } from './selection.ts'
+import { inspectAgent, selectAgent, useSelection } from './selection.ts'
 import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
 import styles from './StatusBoard.module.css'
@@ -147,8 +147,8 @@ function Board({ rows }: { rows: BoardRow[] }) {
                 data-surface={isTrouble(row.agent.state) ? 'alarm' : undefined}
                 aria-current={index === selectedIndex || undefined}
                 onClick={({ currentTarget }) => {
-                  selectAgent(row.agent.key)
                   currentTarget.querySelector('button')!.focus()
+                  inspectAgent(row.agent.key)
                 }}
               >
                 <AgentLine row={row} now={now} isTabStop={index === tabStop} />

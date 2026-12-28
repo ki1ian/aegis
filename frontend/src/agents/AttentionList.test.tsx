@@ -5,7 +5,7 @@ import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
 import { agent } from '../test/agent.ts'
 import { fakeWindow } from '../test/window.ts'
 import { AttentionList } from './AttentionList.tsx'
-import { useSelection } from './selection.ts'
+import { NOTHING_SELECTED, useSelection } from './selection.ts'
 
 const at = (minute: number) => `2026-12-28T10:0${minute}:00Z`
 
@@ -24,7 +24,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse(at(5)) })
   fakeWindow()
   useLive.setState(EMPTY, true)
-  useSelection.setState({ selected: null })
+  useSelection.setState(NOTHING_SELECTED)
 })
 
 afterEach(() => {

@@ -1,5 +1,21 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  inspectAgent,
+  NOTHING_SELECTED,
+  selectAgent,
+  useSelection,
+} from '../agents/selection.ts'
+import { applySnapshot, EMPTY, useLive } from '../live/store.ts'
+import { agent } from '../test/agent.ts'
+import { event } from '../test/event.ts'
 import { fakeWindow } from '../test/window.ts'
 import { LAYOUTS } from './layouts.ts'
 import { MODULES } from './modules.tsx'
@@ -9,6 +25,12 @@ const panels = () =>
   screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
 const tabs = () => screen.queryAllByRole('tab').map((tab) => tab.textContent)
 const selected = () => screen.getByRole('tab', { selected: true }).textContent
+
+beforeEach(() => {
+  useLive.setState(EMPTY, true)
+  useSelection.setState(NOTHING_SELECTED)
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+})
 
 afterEach(() => {
   cleanup()
@@ -72,7 +94,27 @@ describe('Shell', () => {
     expect(
       screen.getByRole('tabpanel', { name: 'Telemetry' }).textContent,
     ).toMatch(/charts/i)
-    expect(screen.queryByText(/selected agent/i)).toBeNull()
+    expect(screen.queryByText(/select an agent/i)).toBeNull()
+  })
+
+  it('opens the profile when someone wants to see an agent', () => {
+    fakeWindow({ width: 390 })
+    applySnapshot({ agents: [agent('a')], events: [event(1)] })
+    render(<Shell />)
+
+    act(() => selectAgent('a'))
+    expect(selected()).toBe('Feed')
+
+    const line = within(screen.getByRole('tabpanel')).getByRole('button')
+    line.focus()
+    fireEvent.click(line)
+    expect(selected()).toBe('Profile')
+    expect(document.activeElement!.textContent).toBe('Profile')
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('A')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Feed' }))
+    act(() => inspectAgent('a'))
+    expect(selected()).toBe('Profile')
   })
 
   it('moves between the tabs with the keyboard', () => {

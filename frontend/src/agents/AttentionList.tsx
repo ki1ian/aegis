@@ -7,7 +7,7 @@ import { useNow } from '../time/now.ts'
 import lineStyles from './AgentLine.module.css'
 import { attentionList, attentionReason } from './attention.ts'
 import styles from './AttentionList.module.css'
-import { selectAgent, useSelection } from './selection.ts'
+import { inspectAgent, selectAgent, useSelection } from './selection.ts'
 import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
 
@@ -21,7 +21,10 @@ export function AttentionList() {
   )
   const selected = useSelection((selection) => selection.selected)
   const now = useNow()
-  const { tabStop, handlers } = useArrowKeys(agents.map(({ key }) => key))
+  const { tabStop, handlers } = useArrowKeys(
+    agents.map(({ key }) => key),
+    selectAgent,
+  )
 
   if (agents.length === 0) {
     return (
@@ -62,7 +65,7 @@ const Line = memo(function Line(props: LineProps) {
       data-surface={isTrouble(agent.state) ? 'alarm' : undefined}
       aria-current={isSelected || undefined}
       className={`${lineStyles.line} ${styles.line}`}
-      onClick={() => selectAgent(agent.key)}
+      onClick={() => inspectAgent(agent.key)}
     >
       <button
         type="button"

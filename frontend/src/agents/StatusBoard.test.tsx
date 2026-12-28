@@ -4,7 +4,7 @@ import type { Agent } from '../api/types.ts'
 import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
 import { agent } from '../test/agent.ts'
 import { fakeWindow } from '../test/window.ts'
-import { selectAgent, useSelection } from './selection.ts'
+import { NOTHING_SELECTED, selectAgent, useSelection } from './selection.ts'
 import { StatusBoard } from './StatusBoard.tsx'
 
 function show(...agents: Agent[]) {
@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.parse('2026-12-28T10:03:00Z') })
   fakeWindow()
   useLive.setState(EMPTY, true)
-  useSelection.setState({ selected: null })
+  useSelection.setState(NOTHING_SELECTED)
 })
 
 afterEach(() => {
