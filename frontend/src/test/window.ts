@@ -1,0 +1,28 @@
+import { act } from '@testing-library/react'
+import { vi } from 'vitest'
+
+/** Answers media queries in the tests, because jsdom has no window to measure. */
+export function fakeWindow({ width = 1440, dark = false } = {}) {
+  const listeners = new Set<() => void>()
+
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      const minWidth = query.match(/^\(min-width: (\d+)px\)$/)
+      if (minWidth) return width >= Number(minWidth[1])
+      if (query === '(prefers-color-scheme: dark)') return dark
+      throw new Error(`The fake window does not know ${query}`)
+    },
+    addEventListener: (_: 'change', listener: () => void) =>
+      listeners.add(listener),
+    removeEventListener: (_: 'change', listener: () => void) =>
+      listeners.delete(listener),
+  }))
+
+  return {
+    resize(newWidth: number) {
+      width = newWidth
+      act(() => listeners.forEach((listener) => listener()))
+    },
+    listeners,
+  }
+}

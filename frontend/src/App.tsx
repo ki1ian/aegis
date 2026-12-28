@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
-import { AgentTable } from './agents/AgentTable.tsx'
+import { Shell } from './layout/Shell.tsx'
 import { useLive, type Connection } from './live/store.ts'
 import { followStream } from './live/stream.ts'
 import { Logo } from './logo/Logo.tsx'
@@ -16,10 +16,9 @@ const CONNECTION_TEXT: Record<Connection, string> = {
 export default function App() {
   useEffect(followStream, [])
   const connection = useLive((live) => live.connection)
-  const isEmpty = useLive((live) => Object.keys(live.agents).length === 0)
 
   return (
-    <>
+    <div className={styles.page}>
       <header className={styles.header}>
         <Logo />
         <h1 className={styles.name}>{PRODUCT_NAME}</h1>
@@ -28,13 +27,7 @@ export default function App() {
         </p>
         <ThemeSwitch />
       </header>
-      <main className={styles.main}>
-        {isEmpty ? (
-          connection === 'live' && <p>No agent has reported yet.</p>
-        ) : (
-          <AgentTable />
-        )}
-      </main>
-    </>
+      <Shell />
+    </div>
   )
 }

@@ -1,12 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeWindow } from '../test/window.ts'
 import { ThemeSwitch } from './ThemeSwitch.tsx'
-
-function systemPrefers(scheme: 'dark' | 'light') {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === `(prefers-color-scheme: ${scheme})`,
-  }))
-}
 
 function theme() {
   return document.documentElement.dataset.theme
@@ -21,7 +16,7 @@ function checked() {
 
 beforeEach(() => {
   localStorage.clear()
-  systemPrefers('light')
+  fakeWindow()
 })
 
 afterEach(() => {
@@ -39,7 +34,7 @@ describe('ThemeSwitch', () => {
   })
 
   it('starts with Dark when the system is dark', () => {
-    systemPrefers('dark')
+    fakeWindow({ dark: true })
     render(<ThemeSwitch />)
 
     expect(theme()).toBe('dark')
@@ -52,7 +47,7 @@ describe('ThemeSwitch', () => {
     expect(theme()).toBe('light')
 
     cleanup()
-    systemPrefers('dark')
+    fakeWindow({ dark: true })
     render(<ThemeSwitch />)
     expect(theme()).toBe('light')
     expect(checked()).toEqual(['Light'])
