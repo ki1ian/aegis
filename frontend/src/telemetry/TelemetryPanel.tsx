@@ -28,7 +28,7 @@ export function TelemetryPanel() {
     <div className={styles.panel}>
       <dl className={styles.readouts}>
         <div>
-          <dt>Events per minute</dt>
+          <dt>Events per minute, all agents</dt>
           <dd>{fleet.events_per_minute.toLocaleString('en')}</dd>
         </div>
       </dl>

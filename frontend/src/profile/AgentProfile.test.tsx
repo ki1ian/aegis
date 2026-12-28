@@ -20,8 +20,10 @@ import {
   EMPTY,
   useLive,
 } from '../live/store.ts'
+import { NO_TELEMETRY, useTelemetry } from '../telemetry/store.ts'
 import { agent } from '../test/agent.ts'
 import { event } from '../test/event.ts'
+import { telemetry } from '../test/telemetry.ts'
 import { fakeWindow } from '../test/window.ts'
 import { AgentProfile } from './AgentProfile.tsx'
 
@@ -71,6 +73,7 @@ beforeEach(() => {
   )
   useLive.setState(EMPTY, true)
   useSelection.setState(NOTHING_SELECTED)
+  useTelemetry.setState(NO_TELEMETRY, true)
 })
 
 afterEach(() => {
@@ -84,6 +87,39 @@ describe('AgentProfile', () => {
     applySnapshot({ agents: [agent('a')], events: [] })
     render(<AgentProfile />)
     expect(screen.getByText(/select an agent/i)).toBeTruthy()
+  })
+
+  it('shows how busy the agent is', async () => {
+    await show('a', [agent('a'), agent('b')])
+    expect(facts()).toMatchObject({
+      'Load, 15 min': '–',
+      'Events per minute': '–',
+      'Tool time, 15 min': '–',
+    })
+
+    const a = {
+      key: 'a',
+      events_per_minute: 12,
+      tool_time_ms: 2300,
+      load_percent: 60,
+    }
+    act(() =>
+      useTelemetry.setState({ telemetry: telemetry({}, [a]), agents: { a } }),
+    )
+    expect(facts()).toMatchObject({
+      'Load, 15 min': '60%',
+      'Events per minute': '12',
+      'Tool time, 15 min': '2.3 s',
+    })
+
+    // The server leaves out agents that were quiet.
+    act(() => selectAgent('b'))
+    await settle()
+    expect(facts()).toMatchObject({
+      'Load, 15 min': '0%',
+      'Events per minute': '0',
+      'Tool time, 15 min': '–',
+    })
   })
 
   it('shows who the agent is and what it does', async () => {

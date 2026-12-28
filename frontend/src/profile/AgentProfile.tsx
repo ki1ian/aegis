@@ -6,6 +6,8 @@ import { needsAttention } from '../agents/states.ts'
 import type { Agent } from '../api/types.ts'
 import { describeEvent } from '../events/words.ts'
 import { useLive } from '../live/store.ts'
+import { useNumbersOf } from '../telemetry/store.ts'
+import { describeToolTime } from '../telemetry/words.ts'
 import { timeSince } from '../time/duration.ts'
 import { useNow } from '../time/now.ts'
 import { AgentName } from './AgentName.tsx'
@@ -31,12 +33,20 @@ export function AgentProfile() {
 
 function Profile({ agent }: { agent: Agent }) {
   const agents = useLive((live) => live.agents)
+  const numbers = useNumbersOf(agent.key)
   const now = useNow()
   const profile = useRef<HTMLDivElement>(null)
   const connections = connectionsOf(agent, agents)
 
   const facts = [
     ['Status for', timeSince(agent.state_since, now)],
+    // On a narrow board, this is the only place for the agent's numbers.
+    ['Load, 15 min', numbers ? `${numbers.load_percent}%` : '–'],
+    [
+      'Events per minute',
+      numbers ? numbers.events_per_minute.toLocaleString('en') : '–',
+    ],
+    ['Tool time, 15 min', describeToolTime(numbers?.tool_time_ms ?? null)],
     ['Last heard', `${timeSince(agent.last_event_at, now)} ago`],
     ['Squad', agent.squad ?? 'None'],
     ['Role', agent.role],

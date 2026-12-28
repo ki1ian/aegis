@@ -8,9 +8,8 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { lastEvent } from '../events/words.ts'
-import type { AgentNumbers } from '../api/types.ts'
 import { useLive } from '../live/store.ts'
-import { useTelemetry } from '../telemetry/store.ts'
+import { useNumbersOf } from '../telemetry/store.ts'
 import { describeToolTime } from '../telemetry/words.ts'
 import { timeSince } from '../time/duration.ts'
 import { useNow } from '../time/now.ts'
@@ -29,9 +28,6 @@ import { useVisibleLines } from './visible.ts'
 
 /** The height of a line in rem. All lines are equally high, so that their place can be computed. */
 const LINE = 2.75
-
-/** The numbers of an agent that the server does not mention, because there is nothing to count. */
-const QUIET = { events_per_minute: 0, tool_time_ms: null, load_percent: 0 }
 
 /** All agents by squad, with what they are doing. */
 export function StatusBoard() {
@@ -52,8 +48,6 @@ function Board({ rows }: { rows: BoardRow[] }) {
   const scroller = useRef<HTMLDivElement>(null)
   const { first, last } = useVisibleLines(scroller, LINE)
   const selected = useSelection((selection) => selection.selected)
-  const telemetry = useTelemetry((data) => data.telemetry)
-  const numbers = useTelemetry((data) => data.agents)
   const now = useNow()
 
   const indexOf = (key: string | null) =>
@@ -180,12 +174,7 @@ function Board({ rows }: { rows: BoardRow[] }) {
                   inspectAgent(row.agent.key)
                 }}
               >
-                <AgentLine
-                  row={row}
-                  numbers={telemetry && (numbers[row.agent.key] ?? QUIET)}
-                  now={now}
-                  isTabStop={index === tabStop}
-                />
+                <AgentLine row={row} now={now} isTabStop={index === tabStop} />
               </div>
             )
           })}
@@ -215,14 +204,13 @@ function SquadLine({ row: { squad, agents, attention } }: { row: SquadRow }) {
 
 interface AgentLineProps {
   row: AgentRow
-  /** Null while they are not known yet. */
-  numbers: Omit<AgentNumbers, 'key'> | null
   now: number
   isTabStop: boolean
 }
 
-function AgentLine({ row, numbers, now, isTabStop }: AgentLineProps) {
+function AgentLine({ row, now, isTabStop }: AgentLineProps) {
   const { agent, parent, depth } = row
+  const numbers = useNumbersOf(agent.key)
 
   return (
     <>

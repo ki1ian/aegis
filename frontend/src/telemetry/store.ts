@@ -24,6 +24,14 @@ export const NO_TELEMETRY: TelemetryData = {
 /** How busy the agents are. The status board and the telemetry panel share one answer. */
 export const useTelemetry = create<TelemetryData>()(() => NO_TELEMETRY)
 
+/** The numbers of an agent that the server does not mention, because there is nothing to count. */
+const QUIET = { events_per_minute: 0, tool_time_ms: null, load_percent: 0 }
+
+/** How busy one agent is, or null while that is not known yet. */
+export function useNumbersOf(key: string): Omit<AgentNumbers, 'key'> | null {
+  return useTelemetry((data) => data.telemetry && (data.agents[key] ?? QUIET))
+}
+
 /** Keeps asking the server for the numbers, except while the connection is lost. */
 export function useTelemetryUpdates() {
   const isLive = useLive((live) => live.connection === 'live')
