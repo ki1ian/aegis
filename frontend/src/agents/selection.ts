@@ -1,13 +1,12 @@
 import { create } from 'zustand'
+import { showPanel } from '../layout/visit.ts'
 
 interface Selection {
   /** The key of the selected agent. All panels share it. */
   selected: string | null
-  /** Goes up each time someone asks to see the details of an agent. */
-  inspections: number
 }
 
-export const NOTHING_SELECTED: Selection = { selected: null, inspections: 0 }
+export const NOTHING_SELECTED: Selection = { selected: null }
 
 export const useSelection = create<Selection>()(() => NOTHING_SELECTED)
 
@@ -16,10 +15,12 @@ export function selectAgent(key: string) {
   useSelection.setState({ selected: key })
 }
 
+export function clearSelection() {
+  useSelection.setState(NOTHING_SELECTED)
+}
+
 /** Selects an agent and brings its profile into view, also when that is behind a tab. */
 export function inspectAgent(key: string) {
-  useSelection.setState(({ inspections }) => ({
-    selected: key,
-    inspections: inspections + 1,
-  }))
+  selectAgent(key)
+  showPanel('profile')
 }

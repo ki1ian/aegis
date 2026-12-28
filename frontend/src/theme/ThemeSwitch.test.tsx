@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeWindow } from '../test/window.ts'
+import { useTheme } from './theme.ts'
 import { ThemeSwitch } from './ThemeSwitch.tsx'
+
+function Page() {
+  return <ThemeSwitch {...useTheme()} />
+}
 
 function theme() {
   return document.documentElement.dataset.theme
@@ -27,7 +32,7 @@ afterEach(() => {
 
 describe('ThemeSwitch', () => {
   it('starts with Command', () => {
-    render(<ThemeSwitch />)
+    render(<Page />)
 
     expect(theme()).toBe('command')
     expect(checked()).toEqual(['Command'])
@@ -35,27 +40,27 @@ describe('ThemeSwitch', () => {
 
   it('starts with Dark when the system is dark', () => {
     fakeWindow({ dark: true })
-    render(<ThemeSwitch />)
+    render(<Page />)
 
     expect(theme()).toBe('dark')
     expect(checked()).toEqual(['Dark'])
   })
 
   it('changes the theme and remembers it, whatever the system prefers', () => {
-    render(<ThemeSwitch />)
+    render(<Page />)
     fireEvent.click(screen.getByRole('radio', { name: 'Light' }))
     expect(theme()).toBe('light')
 
     cleanup()
     fakeWindow({ dark: true })
-    render(<ThemeSwitch />)
+    render(<Page />)
     expect(theme()).toBe('light')
     expect(checked()).toEqual(['Light'])
   })
 
   it('ignores a saved theme that does not exist', () => {
     localStorage.setItem('aegis.theme', 'sepia')
-    render(<ThemeSwitch />)
+    render(<Page />)
 
     expect(theme()).toBe('command')
   })
@@ -67,7 +72,7 @@ describe('ThemeSwitch', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
 
-    render(<ThemeSwitch />)
+    render(<Page />)
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }))
 
     expect(theme()).toBe('dark')

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { readSaved, save } from '../storage.ts'
 
 export const THEMES = ['command', 'dark', 'light'] as const
 export type Theme = (typeof THEMES)[number]
@@ -13,27 +14,9 @@ const STORAGE_KEY = 'aegis.theme'
 
 /** The saved choice. Before there is one, Dark on a dark system and Command on any other. */
 function firstTheme(): Theme {
-  const saved = THEMES.find((theme) => theme === readSaved())
+  const saved = THEMES.find((theme) => theme === readSaved(STORAGE_KEY))
   if (saved) return saved
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'command'
-}
-
-// A browser can forbid a page to store anything. The themes still work then,
-// but the choice is forgotten when the page closes.
-function readSaved() {
-  try {
-    return localStorage.getItem(STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
-
-function save(theme: Theme) {
-  try {
-    localStorage.setItem(STORAGE_KEY, theme)
-  } catch {
-    // Nothing to do, see above.
-  }
 }
 
 /** The current theme, and a function that changes and remembers it. */
@@ -47,7 +30,7 @@ export function useTheme() {
 
   function chooseTheme(next: Theme) {
     setTheme(next)
-    save(next)
+    save(STORAGE_KEY, next)
   }
 
   return { theme, chooseTheme }

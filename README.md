@@ -109,6 +109,10 @@ change. The development server passes requests for `/api` on to the backend.
 There are three themes: Command (light panels on a dark page), Dark and Light. Their colors are in
 `frontend/src/theme/themes.css`, and components use only the names defined there.
 
+The bar at the lower edge finds agents and commands. These keys work anywhere on the page: `/` for
+the bar, `L` for the event log, `T` for the next theme, the arrow keys to select an agent, `Enter` to
+inspect it and `Esc` to go back. The letters can be turned off with a command in the bar.
+
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions
