@@ -12,7 +12,10 @@ import {
   selectAgent,
   useSelection,
 } from '../agents/selection.ts'
+import { EventLog } from '../events/log/EventLog.tsx'
+import { LOG_CLOSED, useOpenLog } from '../events/log/open.ts'
 import { Shell } from '../layout/Shell.tsx'
+import { goToPanel } from '../layout/visit.ts'
 import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
 import { agent } from '../test/agent.ts'
 import { event } from '../test/event.ts'
@@ -26,6 +29,7 @@ function Page() {
     <>
       <Shell />
       <Footer {...useTheme()} />
+      <EventLog />
     </>
   )
 }
@@ -61,6 +65,7 @@ beforeEach(() => {
   )
   useLive.setState(EMPTY, true)
   useSelection.setState(NOTHING_SELECTED)
+  useOpenLog.setState(LOG_CLOSED)
   turnLetterKeys(true)
   applySnapshot({
     agents: [agent('kestrel'), agent('heron', { squad: 'web' })],
@@ -83,10 +88,10 @@ describe('CommandBar', () => {
     expect(options()).toContain('Use the Light theme')
 
     type('her')
-    expect(options()).toEqual(['HERONweb● Active'])
-    type('nobody')
-    expect(options()).toEqual([])
-    expect(screen.getByText('Nothing found.')).toBeTruthy()
+    expect(options()).toEqual([
+      'HERONweb● Active',
+      'Search the events for “her”',
+    ])
   })
 
   it('opens the profile of an agent, also when that is behind a tab', async () => {
@@ -110,7 +115,9 @@ describe('CommandBar', () => {
     press('ArrowDown')
     expect(marked()).toBe('Use the Light theme')
     press('ArrowDown')
+    press('ArrowDown')
     expect(marked()).toBe('Use the Dark theme')
+    press('ArrowUp')
     press('ArrowUp')
     press('Enter')
 
@@ -125,6 +132,18 @@ describe('CommandBar', () => {
     expect(focusedPanel()).toBe('Telemetry')
   })
 
+  it('hands what someone typed to the event log', () => {
+    render(<Page />)
+    act(() => field().focus())
+    type(' refused ')
+    press('Enter')
+
+    const log = within(screen.getByRole('dialog', { name: 'Event log' }))
+    const text = log.getByRole<HTMLInputElement>('textbox')
+    expect(text.value).toBe('refused')
+    expect(document.activeElement).toBe(text)
+  })
+
   it('says how many agents it does not show', () => {
     applyUpdate({
       agents: Array.from({ length: 9 }, (_, i) => agent(`tern-${i}`)),
@@ -134,7 +153,8 @@ describe('CommandBar', () => {
     act(() => field().focus())
     type('tern')
 
-    expect(options()).toHaveLength(6)
+    // Six agents, and the search for events
+    expect(options()).toHaveLength(7)
     expect(screen.getByText(/^3 more agents/)).toBeTruthy()
   })
 
@@ -165,12 +185,12 @@ describe('shortcuts', () => {
     ])
   })
 
-  it('go to the board and to the feed', () => {
+  it('go to the board and to the event log', () => {
     render(<Page />)
     press('ArrowDown')
     expect(focusedPanel()).toBe('Status board')
     press('l')
-    expect(focusedPanel()).toBe('Operations feed')
+    expect(screen.getByRole('dialog', { name: 'Event log' })).toBeTruthy()
   })
 
   it('change the theme', () => {
@@ -186,7 +206,7 @@ describe('shortcuts', () => {
   it('go back step by step', () => {
     render(<Page />)
     act(() => selectAgent('heron'))
-    press('l')
+    act(() => goToPanel('feed'))
     press('Escape')
     expect(focusedPanel()).toBe('Status board')
     expect(document.activeElement!.textContent).toBe('HERON')
@@ -206,6 +226,18 @@ describe('shortcuts', () => {
     act(() => field().focus())
     press('t')
     expect(theme()).toBe('command')
+  })
+
+  it('leave an open dialog alone', () => {
+    render(<Page />)
+    act(() => selectAgent('heron'))
+    press('l')
+    act(() => screen.getByRole('button', { name: 'Close' }).focus())
+    press('t')
+    press('Escape')
+
+    expect(theme()).toBe('command')
+    expect(selected()).toBe('heron')
   })
 
   it('do not take a key that a panel has used', async () => {

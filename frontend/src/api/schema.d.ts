@@ -32,7 +32,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Read the event log, newest first */
+    /**
+     * Read the event log, newest first
+     * @description All filters are optional. An event has to pass every one that is used.
+     */
     get: operations['page']
     put?: never
     /**
@@ -387,6 +390,17 @@ export interface operations {
       query?: {
         /** @description Only events of the agent with this key */
         agent?: string
+        /**
+         * @description Only events of this type, such as task.failed. Can be repeated
+         * @example task.failed
+         */
+        type?: string[]
+        /** @description Only events that contain every one of these words in the agent's name, squad or key, the tool, the outcome or the reason */
+        text?: string
+        /** @description Only events that arrived at this time or later */
+        from?: string
+        /** @description Only events that arrived before this time */
+        to?: string
         /** @description The next_before of the previous page. Leave out for the newest events */
         before?: number
         limit?: number

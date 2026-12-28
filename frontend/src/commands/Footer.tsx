@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { clearSelection, useSelection } from '../agents/selection.ts'
+import { openEventLog } from '../events/log/open.ts'
 import { MODULE_IDS } from '../layout/layouts.ts'
 import { MODULES } from '../layout/modules.tsx'
 import { goToPanel } from '../layout/visit.ts'
@@ -29,6 +30,7 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
       name: `Go to ${MODULES[id].title}`,
       run: () => goToPanel(id),
     })),
+    { name: 'Search the event log', run: () => openEventLog() },
     ...THEMES.filter((option) => option !== theme).map((option) => ({
       name: `Use the ${THEME_LABELS[option]} theme`,
       run: () => chooseTheme(option),
@@ -55,7 +57,7 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
       keys: ['l'],
       shown: ['L'],
       does: 'Event log',
-      run: () => goToPanel('feed'),
+      run: () => openEventLog(),
     },
     {
       keys: ['/'],

@@ -103,7 +103,9 @@ describe('Shell', () => {
     act(() => selectAgent('a'))
     expect(selected()).toBe('Feed')
 
-    const line = within(screen.getByRole('tabpanel')).getByRole('button')
+    const line = within(screen.getByRole('tabpanel')).getByRole('button', {
+      name: 'A',
+    })
     line.focus()
     fireEvent.click(line)
     expect(selected()).toBe('Profile')

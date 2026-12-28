@@ -16,6 +16,9 @@ const WORDS: Record<string, string> = {
   'system.offline': 'Silent for too long',
 }
 
+/** Every type this page knows. */
+export const EVENT_TYPES = Object.keys(WORDS)
+
 /** What an agent did last, in words. A type from a newer server is shown as it is. */
 export function lastEvent({ last_event_type, waiting_tool }: Agent) {
   return waiting_tool

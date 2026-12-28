@@ -77,7 +77,7 @@ history shows when it went quiet.
 | `GET /api/v1/agents/{key}`         | One agent                                              |
 | `PUT /api/v1/agents/{key}/name`    | Gives the agent a name, sent as `{"name": "REVIEWER"}` |
 | `DELETE /api/v1/agents/{key}/name` | Goes back to the agent's own name                      |
-| `GET /api/v1/events`               | The event log, newest first, optionally `?agent={key}` |
+| `GET /api/v1/events`               | The event log, newest first, with optional filters     |
 
 These need no key, because the server only listens on this machine by default.
 
@@ -86,6 +86,19 @@ here stays when the agent's tool sends another one.
 
 The event log comes in pages of 50 (`limit`, at most 200). Each page says in `next_before` what to
 send as `before` to get the next one.
+
+These filters can be combined, and an event has to pass all of them:
+
+| Filter       | Finds events                                                                         |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `agent`      | of the agent with this key                                                           |
+| `type`       | of this type, such as `task.failed`; repeat it for several                           |
+| `text`       | that have each word in the agent's name, squad or key, the tool, outcome or reason   |
+| `from`, `to` | that arrived in this time, such as `from=2026-12-27T22:00:00Z`; `to` is not included |
+
+The search reads the log from the newest event backwards and needs no index of its own. In a log of
+a million events, looking for a word that is nowhere took up to two seconds, and most searches
+are done in a fraction of that.
 
 ## Live updates
 

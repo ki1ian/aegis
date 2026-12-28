@@ -2,6 +2,7 @@ package io.github.ki1ian.aegis.stream;
 
 import io.github.ki1ian.aegis.agent.AgentChanged;
 import io.github.ki1ian.aegis.agent.AgentDirectory;
+import io.github.ki1ian.aegis.event.EventFilter;
 import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.StoredEvent;
 import java.util.ArrayList;
@@ -106,7 +107,8 @@ class LiveStream {
     // Events after lastEventId are left out, because the next update brings them.
     String snapshot =
         json.writeValueAsString(
-            new LiveMessage(agents.findAll(), events.find(null, lastEventId + 1, MAX_EVENTS)));
+            new LiveMessage(
+                agents.findAll(), events.find(EventFilter.NONE, lastEventId + 1, MAX_EVENTS)));
     for (Viewer viewer = newViewers.poll(); viewer != null; viewer = newViewers.poll()) {
       viewer.send("snapshot", snapshot);
       viewers.add(viewer);

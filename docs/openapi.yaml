@@ -76,6 +76,8 @@ paths:
       tags:
       - Events
       summary: "Read the event log, newest first"
+      description: All filters are optional. An event has to pass every one that is
+        used.
       operationId: page
       parameters:
       - name: agent
@@ -84,6 +86,40 @@ paths:
         required: false
         schema:
           type: string
+      - name: type
+        in: query
+        description: "Only events of this type, such as task.failed. Can be repeated"
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          minItems: 0
+        example: task.failed
+      - name: text
+        in: query
+        description: "Only events that contain every one of these words in the agent's\
+          \ name, squad or key, the tool, the outcome or the reason"
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 0
+      - name: from
+        in: query
+        description: Only events that arrived at this time or later
+        required: false
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        description: Only events that arrived before this time
+        required: false
+        schema:
+          type: string
+          format: date-time
       - name: before
         in: query
         description: The next_before of the previous page. Leave out for the newest

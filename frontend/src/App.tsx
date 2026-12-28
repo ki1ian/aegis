@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
 import { Footer } from './commands/Footer.tsx'
+import { EventLog } from './events/log/EventLog.tsx'
 import { Clock } from './header/Clock.tsx'
 import { Counts } from './header/Counts.tsx'
 import { Shell } from './layout/Shell.tsx'
@@ -38,6 +39,7 @@ export default function App() {
       </header>
       <Shell />
       <Footer {...theme} />
+      <EventLog />
     </div>
   )
 }

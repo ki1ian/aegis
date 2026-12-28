@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AttentionList } from '../agents/AttentionList.tsx'
 import { StatusBoard } from '../agents/StatusBoard.tsx'
 import { Feed } from '../events/Feed.tsx'
+import { openEventLog } from '../events/log/open.ts'
 import { AgentProfile } from '../profile/AgentProfile.tsx'
 import { TelemetryPanel } from '../telemetry/TelemetryPanel.tsx'
 import type { ModuleId } from './layouts.ts'
@@ -12,6 +13,8 @@ interface Module {
   /** A shorter title, so that all tabs fit on a phone. */
   tab: string
   content: ReactNode
+  /** A button next to the title. */
+  action?: ReactNode
 }
 
 /** What each module is called and shows. Some are only announced so far. */
@@ -26,6 +29,11 @@ export const MODULES: Record<ModuleId, Module> = {
     title: 'Operations feed',
     tab: 'Feed',
     content: <Feed />,
+    action: (
+      <button type="button" onClick={() => openEventLog()}>
+        Search all events
+      </button>
+    ),
   },
   map: {
     title: 'Network map',
