@@ -146,7 +146,7 @@ export function paint(
       if (hasSign || isSelected) {
         const reach = radius + (isSelected ? 10 : 7)
         named.push({ agent, x, y, reach })
-        write.keepFree(x, y, radius)
+        write.keepFree(x, y, isSelected ? radius + 6 : radius)
       }
     }
   }
@@ -180,8 +180,9 @@ export function paint(
       .filter(Boolean)
       .join('  ')
     // Above the squad. If that is outside, the name comes in as far as the squad does.
+    const above = squad.y - squad.radius - 4
     const bottom = Math.min(
-      Math.max(squad.y - squad.radius - 4, scene.top + 2 * height),
+      Math.max(above, scene.top + 2 * height),
       squad.y + squad.radius,
     )
     const line = {
@@ -194,7 +195,9 @@ export function paint(
     const isShown =
       count !== '' && squad.radius > 6
         ? write(count, line)
-        : isLarge &&
+        : // Among the agents, a number that everyone can see anyway is only in the way.
+          isLarge &&
+          bottom === above &&
           write(
             squad.cluster.stars.length === 1
               ? '1 agent'
@@ -228,7 +231,9 @@ export function paint(
       color: agent.state === 'offline' ? look.states.offline : look.text,
     }
     if (!write(agent.name, name)) {
-      write(agent.name, { ...name, y: y - reach - height })
+      const isAbove = write(agent.name, { ...name, y: y - reach - height })
+      // Someone asked for this agent, so its name is more important than what it covers.
+      if (!isAbove && isWanted(agent)) write.anyway(agent.name, name)
     } else if (hasDetails) {
       write(
         needsAttention(agent.state)
@@ -426,11 +431,15 @@ function writer(context: CanvasRenderingContext2D, look: Look, size: Size) {
   context.textBaseline = 'top'
   context.lineJoin = 'round'
 
-  function write(words: string, { x, y, height, font, color }: Line) {
-    if (x < -100 || x > size.width + 100) return false
+  function boxOf(words: string, { x, y, height, font }: Line) {
     context.font = font
     const half = context.measureText(words).width / 2 + 3
-    const box = { left: x - half, right: x + half, top: y, bottom: y + height }
+    return { left: x - half, right: x + half, top: y, bottom: y + height }
+  }
+
+  function write(words: string, line: Line) {
+    if (line.x < -100 || line.x > size.width + 100) return false
+    const box = boxOf(words, line)
     const isTaken = taken.some(
       (other) =>
         box.left < other.right &&
@@ -438,16 +447,19 @@ function writer(context: CanvasRenderingContext2D, look: Look, size: Size) {
         box.top < other.bottom &&
         box.bottom > other.top,
     )
-    if (isTaken) return false
+    if (!isTaken) write.anyway(words, line)
+    return !isTaken
+  }
 
-    taken.push(box)
+  /** Writes also where something else is. */
+  write.anyway = (words: string, line: Line) => {
+    taken.push(boxOf(words, line))
     // An edge in the color of the background keeps the words readable above lines.
     context.strokeStyle = look.background
     context.lineWidth = 4
-    context.strokeText(words, x, y)
-    context.fillStyle = color
-    context.fillText(words, x, y)
-    return true
+    context.strokeText(words, line.x, line.y)
+    context.fillStyle = line.color
+    context.fillText(words, line.x, line.y)
   }
 
   /** Makes sure that no words cover a sign. */

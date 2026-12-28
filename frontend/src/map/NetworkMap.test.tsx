@@ -183,6 +183,19 @@ describe('NetworkMap', () => {
     expect(back()!.parentElement!.textContent).toContain('squad-17')
   })
 
+  it('always names the selected agent, also in a crowd', () => {
+    // So many around it that there is no free place next to the sign
+    canvas = fakeCanvas({ width: 300, height: 200 })
+    const crowd = Array.from({ length: 40 }, (_, i) =>
+      agent(`long-name-${i}`, { squad: 'web' }),
+    )
+    show(crowd)
+    for (const { key, name } of crowd) {
+      act(() => selectAgent(key))
+      expect(canvas.words()).toContain(name)
+    }
+  })
+
   it('keeps showing the same squad when others move', () => {
     show(LARGE_FLEET)
     act(() => selectAgent('x59'))
