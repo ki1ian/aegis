@@ -15,13 +15,7 @@ import type { Agent } from '../api/types.ts'
 import { useLive } from '../live/store.ts'
 import { useNow } from '../time/now.ts'
 import { drawnAgents } from './drawn.ts'
-import {
-  CELL_HEIGHT,
-  layoutMap,
-  TITLE_HEIGHT,
-  type Place,
-  type Region,
-} from './layout.ts'
+import { layoutMap, TITLE_HEIGHT, type Place, type Region } from './layout.ts'
 import { moveOnMap } from './move.ts'
 import styles from './NetworkMap.module.css'
 import { useView, type View } from './view.ts'
@@ -104,7 +98,6 @@ function Map({ drawn, selected, left }: MapProps) {
 
   const size = {
     '--cell-width': `${layout.cellWidth}rem`,
-    '--cell-height': `${CELL_HEIGHT}rem`,
     '--title-height': `${TITLE_HEIGHT}rem`,
     height: `${layout.height}rem`,
   } as CSSProperties
@@ -129,10 +122,10 @@ function Map({ drawn, selected, left }: MapProps) {
                 key={key}
                 data-state={state}
                 data-selected={from === target || to === target || undefined}
-                x1={`${from.x}rem`}
-                y1={`${from.y}rem`}
-                x2={`${to.x}rem`}
-                y2={`${to.y}rem`}
+                x1={onPixel(from.x)}
+                y1={onPixel(from.y)}
+                x2={onPixel(to.x)}
+                y2={onPixel(to.y)}
               />
             )
           })}
@@ -226,7 +219,7 @@ function Node({ place, agent, parent, isSelected, isTabStop }: NodeProps) {
       data-leads={place.leads || undefined}
       aria-current={isSelected || undefined}
       className={styles.node}
-      style={{ left: `${place.x}rem`, top: `${place.y}rem` }}
+      style={{ left: onPixel(place.x), top: onPixel(place.y) }}
     >
       <button
         type="button"
@@ -251,4 +244,9 @@ function Node({ place, agent, parent, isSelected, isTabStop }: NodeProps) {
       </button>
     </li>
   )
+}
+
+/** Rounds to a sixteenth of a rem, usually a whole pixel. Between pixels, a sign looks off center. */
+function onPixel(rem: number): string {
+  return `${Math.round(rem * 16) / 16}rem`
 }

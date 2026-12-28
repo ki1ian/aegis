@@ -1,7 +1,7 @@
 import type { AgentRow, Squad, SquadRow } from '../agents/rows.ts'
 
 /** All sizes are in rem. */
-export const CELL_HEIGHT = 4.25
+const CELL_HEIGHT = 4.25
 const CELL_MIN_WIDTH = 6.5
 /** The name of a squad, above its agents. */
 export const TITLE_HEIGHT = 1.75

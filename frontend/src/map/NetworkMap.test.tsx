@@ -33,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -85,6 +86,26 @@ describe('NetworkMap', () => {
 
     act(() => selectAgent('a'))
     expect(lines[0].dataset.selected).toBe('true')
+  })
+
+  it('places signs and lines on whole pixels', () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(701)
+    const map = show(
+      agent('a', { squad: 'web' }),
+      agent('b', { squad: 'web', parent_key: 'a' }),
+      agent('c', { squad: 'web', parent_key: 'a' }),
+      agent('d', { squad: 'web', parent_key: 'a' }),
+    )
+    const places = [
+      ...screen
+        .getAllByRole('button')
+        .map((button) => button.closest('li')!.style.left),
+      ...[...map.querySelectorAll('line')].map((line) =>
+        line.getAttribute('x2'),
+      ),
+    ]
+    expect(places).toHaveLength(7)
+    expect(places.filter((x) => (parseFloat(x!) * 16) % 1 !== 0)).toEqual([])
   })
 
   it('marks the selected agent, and a click selects one', () => {
