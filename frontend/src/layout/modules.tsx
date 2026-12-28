@@ -3,6 +3,7 @@ import { AttentionList } from '../agents/AttentionList.tsx'
 import { StatusBoard } from '../agents/StatusBoard.tsx'
 import { Feed } from '../events/Feed.tsx'
 import { AgentProfile } from '../profile/AgentProfile.tsx'
+import { TelemetryPanel } from '../telemetry/TelemetryPanel.tsx'
 import type { ModuleId } from './layouts.ts'
 import { Planned } from './Planned.tsx'
 
@@ -41,8 +42,6 @@ export const MODULES: Record<ModuleId, Module> = {
   telemetry: {
     title: 'Telemetry',
     tab: 'Telemetry',
-    content: (
-      <Planned>Charts of the last 15 minutes will be drawn here.</Planned>
-    ),
+    content: <TelemetryPanel />,
   },
 }

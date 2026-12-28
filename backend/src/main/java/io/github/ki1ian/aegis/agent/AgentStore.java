@@ -88,6 +88,7 @@ class AgentStore {
         .param("waitingTool", agent.waitingTool())
         .update();
     publisher.publishEvent(new AgentChanged(agent.key()));
+    publisher.publishEvent(new AgentSaved(agent.key(), agent.state(), agent.stateSince()));
   }
 
   private static Agent toAgent(ResultSet row, int rowNumber) throws SQLException {

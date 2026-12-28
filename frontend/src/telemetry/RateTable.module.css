@@ -1,0 +1,29 @@
+.table {
+  color: var(--text-soft);
+}
+
+.table summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.table table {
+  width: 100%;
+  margin-top: 0.25rem;
+  border-collapse: collapse;
+  font: 500 0.875rem/1.25 var(--font-data);
+}
+
+.table th,
+.table td {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-weight: 500;
+  text-align: left;
+}
+
+.table td,
+.table th:last-child {
+  color: var(--text);
+  text-align: right;
+}

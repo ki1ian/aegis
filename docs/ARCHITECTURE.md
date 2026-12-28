@@ -107,6 +107,24 @@ connections that are gone.
 
 To watch it: `curl -N http://localhost:8080/api/v1/stream`
 
+## Numbers about the last 15 minutes
+
+`GET /api/v1/telemetry` tells how busy the agents are. The dashboard asks for it every 5 seconds.
+
+| Number              | Meaning                                                | For             |
+| ------------------- | ------------------------------------------------------ | --------------- |
+| `events_per_minute` | Events in the last 60 seconds, heartbeats included     | all, each agent |
+| `events_by_minute`  | The same for each of the last 15 minutes, oldest first | all             |
+| `tool_time_ms`      | Typical (median) time a tool ran                       | all, each agent |
+| `tool_errors`       | Tools that ended in an error                           | all             |
+| `load_percent`      | Share of the time in which the agent was active        | each agent      |
+
+All but the load are counted from the event log each time, so they need no table of their own.
+Events only tell when something happened, not how long an agent stayed active. The server therefore
+remembers in memory when each agent's state changed. After a restart it knows how long the current
+state has lasted, but not what came before, so for up to 15 minutes the load may describe a shorter
+time.
+
 ## API reference
 
 [openapi.yaml](openapi.yaml) describes every request and answer in the OpenAPI format, which many

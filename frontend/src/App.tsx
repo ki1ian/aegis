@@ -7,6 +7,7 @@ import { useLive, type Connection } from './live/store.ts'
 import { followStream } from './live/stream.ts'
 import { Logo } from './logo/Logo.tsx'
 import { PRODUCT_NAME } from './product.ts'
+import { useTelemetryUpdates } from './telemetry/store.ts'
 import { ThemeSwitch } from './theme/ThemeSwitch.tsx'
 
 const CONNECTION_TEXT: Record<Connection, string> = {
@@ -17,6 +18,7 @@ const CONNECTION_TEXT: Record<Connection, string> = {
 
 export default function App() {
   useEffect(followStream, [])
+  useTelemetryUpdates()
   const connection = useLive((live) => live.connection)
 
   return (
