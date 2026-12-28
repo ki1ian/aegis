@@ -6,11 +6,12 @@ import { focusInside, useVisits } from './visit.ts'
 interface PanelProps {
   id: ModuleId
   title: string
+  action?: ReactNode
   children: ReactNode
 }
 
 /** A module in a place of its own. */
-export function Panel({ id, title, children }: PanelProps) {
+export function Panel({ id, title, action, children }: PanelProps) {
   const titleId = useId()
   const panel = useRef<HTMLElement>(null)
   useVisits([id], (_, moveFocus) => {
@@ -28,9 +29,10 @@ export function Panel({ id, title, children }: PanelProps) {
       className={styles.panel}
       style={{ gridArea: id }}
     >
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
+      <div className={styles.title}>
+        <h2 id={titleId}>{title}</h2>
+        {action}
+      </div>
       <div className={styles.body}>{children}</div>
     </section>
   )

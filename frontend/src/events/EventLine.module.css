@@ -1,0 +1,80 @@
+.line {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.4375rem 0.75rem;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+
+/* The date needs more room */
+.line[data-dated] {
+  grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 1.6fr);
+}
+
+.line[aria-current] {
+  box-shadow: inset 3px 0 0 var(--active);
+}
+
+.time {
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.name {
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: inherit;
+}
+
+.text {
+  overflow-wrap: anywhere;
+}
+
+.line[data-tone='detail'] .text {
+  color: var(--text-soft);
+}
+
+.line[data-tone='trouble'] .text {
+  color: var(--fault);
+  font-weight: 600;
+}
+
+.line[data-tone='waiting'] .text {
+  color: var(--waiting);
+  font-weight: 600;
+}
+
+/* What happened gets a line of its own. */
+@container (width < 26rem) {
+  .line {
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+  }
+
+  .text {
+    grid-column: 2;
+  }
+}
+
+@container (width < 40rem) {
+  .line[data-dated] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .line[data-dated] .time {
+    grid-area: 1 / 2;
+  }
+
+  .line[data-dated] .text {
+    grid-column: 1 / -1;
+  }
+}

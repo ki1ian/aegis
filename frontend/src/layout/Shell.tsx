@@ -11,7 +11,12 @@ export function Shell() {
   return (
     <main className={styles.shell} data-layout={layout.name}>
       {layout.panels.map((id) => (
-        <Panel key={id} id={id} title={MODULES[id].title}>
+        <Panel
+          key={id}
+          id={id}
+          title={MODULES[id].title}
+          action={MODULES[id].action}
+        >
           {MODULES[id].content}
         </Panel>
       ))}

@@ -1,19 +1,10 @@
-import { memo, useRef, useState } from 'react'
-import { inspectAgent, selectAgent, useSelection } from '../agents/selection.ts'
+import { useRef, useState } from 'react'
+import { selectAgent, useSelection } from '../agents/selection.ts'
 import type { StoredEvent } from '../api/types.ts'
 import { useArrowKeys } from '../layout/useArrowKeys.ts'
 import { useLive } from '../live/store.ts'
+import { EventLine } from './EventLine.tsx'
 import styles from './Feed.module.css'
-import { describeEvent } from './words.ts'
-
-/** What the lines about these events stand out as. */
-const TONES: Record<string, 'trouble' | 'waiting' | 'detail'> = {
-  'task.failed': 'trouble',
-  'system.signal_lost': 'trouble',
-  'input.required': 'waiting',
-  'tool.started': 'detail',
-  'tool.finished': 'detail',
-}
 
 /** A sign of life says nothing new. The status board shows when an agent was last heard. */
 const isNews = (event: StoredEvent) => event.type !== 'agent.heartbeat'
@@ -66,7 +57,7 @@ export function Feed() {
       )}
       <ol aria-label="Events" className={styles.list} {...handlers}>
         {events.map((event) => (
-          <Line
+          <EventLine
             key={event.id}
             event={event}
             name={agents[event.agent_key]?.name ?? event.agent_key}
@@ -78,38 +69,3 @@ export function Feed() {
     </div>
   )
 }
-
-interface LineProps {
-  event: StoredEvent
-  name: string
-  isSelected: boolean
-  isTabStop: boolean
-}
-
-/** An event never changes, so its line is drawn once and not with every new event. */
-const Line = memo(function Line(props: LineProps) {
-  const { event, name, isSelected, isTabStop } = props
-
-  return (
-    <li
-      data-line={event.id}
-      data-tone={TONES[event.type]}
-      aria-current={isSelected || undefined}
-      className={styles.line}
-      onClick={() => inspectAgent(event.agent_key)}
-    >
-      <time dateTime={event.received_at} className={styles.time}>
-        {new Date(event.received_at).toLocaleTimeString()}
-      </time>
-      <button
-        type="button"
-        tabIndex={isTabStop ? 0 : -1}
-        className={styles.name}
-        title={name}
-      >
-        {name}
-      </button>
-      <span className={styles.text}>{describeEvent(event)}</span>
-    </li>
-  )
-})

@@ -1,0 +1,138 @@
+/* The window itself is drawn inside, so that the page behind keeps the colors of the page. */
+.dialog {
+  width: min(60rem, 100vw - 2rem);
+  max-width: none;
+  height: min(46rem, 100dvh - 2rem);
+  max-height: none;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.dialog::backdrop {
+  background: var(--page);
+  opacity: 0.75;
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  container-type: inline-size;
+}
+
+.header,
+.form,
+.status {
+  flex: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0 0.75rem;
+  background: var(--panel-head);
+  border-bottom: 1px solid var(--line);
+}
+
+.header h2 {
+  font: 600 1.125rem/1.2 var(--font-label);
+}
+
+.button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 0.9375rem/1 var(--font-label);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--text-soft);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.form label {
+  display: grid;
+  flex: 1 1 9rem;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+
+.form .text {
+  flex: 2 1 18rem;
+}
+
+.form .between label {
+  flex-basis: 13rem;
+}
+
+.form input,
+.form select {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.625rem;
+  background: var(--page);
+  border: 1px solid var(--text-soft);
+  border-radius: 0;
+  color: var(--text);
+  /* A phone zooms in on a field with smaller text. */
+  font: 500 1rem/1 var(--font-label);
+}
+
+.form input::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+.between {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-soft);
+}
+
+.results {
+  flex: 1 0 12rem;
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.875rem/1.25 var(--font-data);
+}
+
+.list[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.older {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.75rem auto;
+}

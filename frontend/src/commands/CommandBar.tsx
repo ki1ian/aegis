@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { selectAgent } from '../agents/selection.ts'
 import { StateLabel } from '../agents/StateLabel.tsx'
+import { openEventLog } from '../events/log/open.ts'
 import { goToPanel } from '../layout/visit.ts'
 import { useLive } from '../live/store.ts'
 import styles from './CommandBar.module.css'
@@ -64,6 +65,15 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
     ...commands
       .filter(({ name }) => matches(name, typed))
       .map(({ name, run }) => ({ id: name, content: name, run })),
+    ...(typed.trim()
+      ? [
+          {
+            id: 'events',
+            content: `Search the events for “${typed.trim()}”`,
+            run: () => openEventLog(typed.trim()),
+          },
+        ]
+      : []),
   ]
   // Agents come and go while the list is open.
   const current = Math.min(marked, options.length - 1)
@@ -160,7 +170,6 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
             ))}
           </ul>
           <p role="status" className={styles.note}>
-            {options.length === 0 && 'Nothing found.'}
             {found.length > MAX_AGENTS &&
               `${found.length - MAX_AGENTS} more agents. Type more to find them.`}
           </p>

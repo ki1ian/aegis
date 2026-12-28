@@ -3,7 +3,11 @@ package io.github.ki1ian.aegis.event;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -14,6 +18,19 @@ import tools.jackson.databind.ObjectMapper;
 @Repository
 public class EventHistory {
 
+  /** The agent as it is called today, because that is the name people see. */
+  private static final String JOIN_AGENTS =
+      """
+      LEFT JOIN agents a USING (agent_key)
+      LEFT JOIN agent_names chosen USING (agent_key)
+      """;
+
+  private static final String SEARCHED_TEXT =
+      """
+      concat_ws(' ', coalesce(chosen.name, a.name), a.squad, e.agent_key,
+                e.payload ->> 'tool', e.payload ->> 'reason', e.payload ->> 'outcome')
+      """;
+
   private final JdbcClient jdbc;
   private final ObjectMapper json;
 
@@ -23,21 +40,43 @@ public class EventHistory {
   }
 
   /**
-   * @param agentKey only this agent's events, or null for everyone's
    * @param before only events older than the one with this id, or null to start at the newest
    */
-  public List<StoredEvent> find(String agentKey, Long before, int limit) {
+  public List<StoredEvent> find(EventFilter filter, Long before, int limit) {
+    List<String> conditions = new ArrayList<>(List.of("true"));
+    Map<String, Object> values = new HashMap<>(Map.of("limit", limit));
+    if (before != null) {
+      conditions.add("e.id < :before");
+      values.put("before", before);
+    }
+    if (filter.agentKey() != null) {
+      conditions.add("e.agent_key = :agentKey");
+      values.put("agentKey", filter.agentKey());
+    }
+    if (!filter.types().isEmpty()) {
+      conditions.add("e.type IN (:types)");
+      values.put("types", filter.types());
+    }
+    if (filter.from() != null) {
+      conditions.add("e.received_at >= :from");
+      values.put("from", filter.from().atOffset(ZoneOffset.UTC));
+    }
+    if (filter.to() != null) {
+      conditions.add("e.received_at < :to");
+      values.put("to", filter.to().atOffset(ZoneOffset.UTC));
+    }
+    for (String word : filter.words()) {
+      String name = "word" + values.size();
+      conditions.add(SEARCHED_TEXT + " ILIKE :" + name);
+      values.put(name, "%" + word.replaceAll("[\\\\%_]", "\\\\$0") + "%");
+    }
     return jdbc.sql(
-            """
-            SELECT * FROM events
-            WHERE (:agentKey::text IS NULL OR agent_key = :agentKey)
-              AND (:before::bigint IS NULL OR id < :before)
-            ORDER BY id DESC
-            LIMIT :limit
-            """)
-        .param("agentKey", agentKey)
-        .param("before", before)
-        .param("limit", limit)
+            "SELECT e.* FROM events e "
+                + (filter.words().isEmpty() ? "" : JOIN_AGENTS)
+                + "WHERE "
+                + String.join(" AND ", conditions)
+                + " ORDER BY e.id DESC LIMIT :limit")
+        .params(values)
         .query(this::toEvent)
         .list();
   }

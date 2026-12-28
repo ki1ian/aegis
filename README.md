@@ -113,6 +113,9 @@ The bar at the lower edge finds agents and commands. These keys work anywhere on
 the bar, `L` for the event log, `T` for the next theme, the arrow keys to select an agent, `Enter` to
 inspect it and `Esc` to go back. The letters can be turned off with a command in the bar.
 
+The event log finds everything that was ever received, by text (an agent, a squad, a tool, a reason or
+“error”), by kind and by time.
+
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions

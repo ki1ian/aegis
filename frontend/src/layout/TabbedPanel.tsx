@@ -83,7 +83,14 @@ export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
           hidden={id !== active}
           className={panelStyles.body}
         >
-          {id === active && MODULES[id].content}
+          {id === active && (
+            <>
+              {MODULES[id].action && (
+                <div className={panelStyles.action}>{MODULES[id].action}</div>
+              )}
+              {MODULES[id].content}
+            </>
+          )}
         </div>
       ))}
     </div>

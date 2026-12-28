@@ -35,7 +35,7 @@ export const isLetter = ({ keys }: Shortcut) => keys[0].length === 1
 export function useShortcuts(shortcuts: Shortcut[]) {
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.altKey) return
-    if (event.ctrlKey || event.metaKey || isTyping(event.target)) return
+    if (event.ctrlKey || event.metaKey || isTaken(event.target)) return
 
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
     const shortcut = shortcuts.find(({ keys }) => keys.includes(key))
@@ -51,9 +51,10 @@ export function useShortcuts(shortcuts: Shortcut[]) {
   }, [])
 }
 
-function isTyping(target: EventTarget | null) {
+/** An open dialog has the keyboard to itself, too. */
+function isTaken(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
-    target.matches('input:not([type=radio]), textarea, select')
+    target.closest('input:not([type=radio]), textarea, select, dialog') !== null
   )
 }

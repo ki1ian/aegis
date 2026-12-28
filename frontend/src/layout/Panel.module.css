@@ -7,12 +7,45 @@
 
 .title {
   display: flex;
+  flex: none;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   min-height: 2.75rem;
   padding: 0 0.75rem;
   background: var(--panel-head);
   border-bottom: 1px solid var(--line);
   font: 600 1rem/1.2 var(--font-label);
+}
+
+.title h2 {
+  font: inherit;
+}
+
+.title button,
+.action button {
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 0.9375rem/1 var(--font-label);
+  cursor: pointer;
+}
+
+.title button:hover,
+.action button:hover {
+  border-color: var(--text-soft);
+}
+
+/* Where tabs take the place of the title */
+.action {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.action button {
+  min-height: 2.75rem;
 }
 
 /* The content scrolls here, and it adapts to the width of its panel, not to that of the window. */
