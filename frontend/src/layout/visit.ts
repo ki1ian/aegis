@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
 import { create } from 'zustand'
 import type { ModuleId } from './layouts.ts'
+import { openPage } from './page.ts'
 
 interface Visit {
   panel: ModuleId | null
@@ -10,14 +11,27 @@ interface Visit {
 
 const useVisit = create<Visit>()(() => ({ panel: null, moveFocus: false }))
 
-/** Brings a panel into view, also when it is behind a tab. */
+/** Brings a panel into view, also when it is behind a tab. Does nothing where there is no such panel. */
 export function showPanel(panel: ModuleId) {
   useVisit.setState({ panel, moveFocus: false })
 }
 
-/** Brings a panel into view and moves the keyboard into it. */
+/** Brings a panel into view and moves the keyboard into it. Only the map is on both pages. */
 export function goToPanel(panel: ModuleId) {
+  if (panel !== 'map') openPage('dashboard')
   useVisit.setState({ panel, moveFocus: true })
+}
+
+/** Shows the map alone, as large as the window allows. */
+export function openLargeMap() {
+  openPage('map')
+  goToPanel('map')
+}
+
+/** Back to the dashboard, to the place where the map was opened. */
+export function closeLargeMap() {
+  openPage('dashboard')
+  goToPanel('map')
 }
 
 /** Tells the place that has one of these panels when someone wants to see it. */

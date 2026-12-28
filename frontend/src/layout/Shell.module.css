@@ -33,6 +33,12 @@
     'feed tabs';
 }
 
+/* A drawing has no height of its own. */
+.shell[data-layout='stack'],
+.shell[data-layout='phone'] {
+  --map-height: 26rem;
+}
+
 /* In one column, a panel is as high as its content, up to a limit that keeps the next one near. */
 .shell[data-layout='stack'],
 .shell[data-layout='phone'] {

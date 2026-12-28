@@ -10,6 +10,7 @@ import {
 import { selectAgent } from '../agents/selection.ts'
 import { StateLabel } from '../agents/StateLabel.tsx'
 import { openEventLog } from '../events/log/open.ts'
+import { currentPage } from '../layout/page.ts'
 import { goToPanel } from '../layout/visit.ts'
 import { useLive } from '../live/store.ts'
 import styles from './CommandBar.module.css'
@@ -59,7 +60,8 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
       ),
       run: () => {
         selectAgent(agent.key)
-        goToPanel('profile')
+        // Whoever looks at the large map wants to see the agent there.
+        goToPanel(currentPage() === 'map' ? 'map' : 'profile')
       },
     })),
     ...commands

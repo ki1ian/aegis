@@ -179,6 +179,7 @@ describe('shortcuts', () => {
       '↑↓Select agent',
       'EnterInspect',
       'LEvent log',
+      'MMap',
       '/Find',
       'TTheme',
       'EscBack',
