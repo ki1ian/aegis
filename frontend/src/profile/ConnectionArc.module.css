@@ -1,0 +1,123 @@
+.arc {
+  position: relative;
+  width: 12.5rem;
+  overflow: hidden;
+  font: 500 0.875rem/1.25 var(--font-data);
+}
+
+.arc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+
+.lines path + path {
+  stroke: var(--line-soft);
+}
+
+.center,
+.arc li {
+  position: absolute;
+}
+
+.center {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
+  background: var(--panel);
+  border: 3px solid;
+  border-radius: 50%;
+  font-size: 1.125rem;
+}
+
+/* The place is that of the sign, and the name stands to the right of it. */
+.arc li {
+  right: 0;
+  height: 2rem;
+  margin: -1rem 0 0 -0.75rem;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node:hover .name {
+  text-decoration: underline;
+}
+
+.node:focus-visible {
+  outline-offset: -2px;
+}
+
+.more {
+  padding-left: 2rem;
+  color: var(--text-soft);
+  line-height: 2rem;
+}
+
+.center[data-state='active'],
+.node[data-state='active'] {
+  color: var(--active);
+}
+
+.center[data-state='idle'],
+.node[data-state='idle'] {
+  color: var(--idle);
+}
+
+.center[data-state='waiting'],
+.node[data-state='waiting'] {
+  color: var(--waiting);
+}
+
+.center[data-state='fault'],
+.center[data-state='lost_signal'],
+.node[data-state='fault'],
+.node[data-state='lost_signal'] {
+  color: var(--fault);
+}
+
+.center[data-state='offline'],
+.node[data-state='offline'] {
+  color: var(--offline);
+}

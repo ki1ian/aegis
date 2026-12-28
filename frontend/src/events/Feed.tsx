@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react'
-import { selectAgent, useSelection } from '../agents/selection.ts'
+import { inspectAgent, selectAgent, useSelection } from '../agents/selection.ts'
 import type { StoredEvent } from '../api/types.ts'
 import { useArrowKeys } from '../layout/useArrowKeys.ts'
 import { useLive } from '../live/store.ts'
@@ -32,7 +32,13 @@ export function Feed() {
   const missed = held ? live.filter(({ id }) => id > newest).filter(isNews) : []
   // Only the latest events are kept, so there may have been more.
   const more = live.length > 0 && live.at(-1)!.id > newest ? '+' : ''
-  const { tabStop, handlers } = useArrowKeys(events.map(({ id }) => String(id)))
+  const { tabStop, handlers } = useArrowKeys(
+    events.map(({ id }) => String(id)),
+    (id) => {
+      const event = events.find((event) => String(event.id) === id)
+      if (event) selectAgent(event.agent_key)
+    },
+  )
 
   function onScroll() {
     const isAtTop = scroller.current!.scrollTop < 4
@@ -90,7 +96,7 @@ const Line = memo(function Line(props: LineProps) {
       data-tone={TONES[event.type]}
       aria-current={isSelected || undefined}
       className={styles.line}
-      onClick={() => selectAgent(event.agent_key)}
+      onClick={() => inspectAgent(event.agent_key)}
     >
       <time dateTime={event.received_at} className={styles.time}>
         {new Date(event.received_at).toLocaleTimeString()}

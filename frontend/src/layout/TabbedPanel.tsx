@@ -1,4 +1,13 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
+import { flushSync } from 'react-dom'
+import { useSelection } from '../agents/selection.ts'
 import type { ModuleId } from './layouts.ts'
 import { MODULES } from './modules.tsx'
 import panelStyles from './Panel.module.css'
@@ -13,6 +22,26 @@ export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
 
   const tabId = (id: ModuleId) => `${prefix}-tab-${id}`
   const panelId = (id: ModuleId) => `${prefix}-panel-${id}`
+
+  const panel = useRef<HTMLDivElement>(null)
+  const showProfile = useEffectEvent(() => {
+    if (!ids.includes('profile')) return
+
+    const hadFocus = panel.current!.contains(document.activeElement)
+    flushSync(() => setChosen('profile'))
+    // What had the focus may be gone together with its tab.
+    if (hadFocus && !panel.current!.contains(document.activeElement)) {
+      document.getElementById(tabId('profile'))!.focus()
+    }
+    panel.current!.scrollIntoView({ block: 'nearest' })
+  })
+  useEffect(
+    () =>
+      useSelection.subscribe((now, before) => {
+        if (now.inspections !== before.inspections) showProfile()
+      }),
+    [],
+  )
 
   function onKeyDown(event: KeyboardEvent) {
     const next = {
@@ -31,6 +60,7 @@ export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
 
   return (
     <div
+      ref={panel}
       data-surface="panel"
       className={panelStyles.panel}
       style={{ gridArea: 'tabs' }}

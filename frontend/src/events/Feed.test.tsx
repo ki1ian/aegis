@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useSelection } from '../agents/selection.ts'
+import { NOTHING_SELECTED, useSelection } from '../agents/selection.ts'
 import type { StoredEvent } from '../api/types.ts'
 import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
 import { agent } from '../test/agent.ts'
@@ -31,7 +31,7 @@ function scrollTo(top: number) {
 beforeEach(() => {
   fakeWindow()
   useLive.setState(EMPTY, true)
-  useSelection.setState({ selected: null })
+  useSelection.setState(NOTHING_SELECTED)
 })
 
 afterEach(() => {

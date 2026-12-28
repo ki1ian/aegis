@@ -4,13 +4,14 @@ const idOf = (element: Element) =>
   element.closest<HTMLElement>('[data-line]')?.dataset.line
 
 /**
- * Lets the arrow keys, Home and End move through a list with one button in each line, and presses
- * the button they arrive at. Tab stops only once at the whole list.
+ * Lets the arrow keys, Home and End move through a list with one button in each line. Tab stops only
+ * once at the whole list.
  *
  * @param ids the ids of the lines, which each line also has as `data-line`
+ * @param onMove gets the id of the line where the keys arrive
  * @returns the line whose button gets `tabIndex={0}`, and the handlers for the list
  */
-export function useArrowKeys(ids: string[]) {
+export function useArrowKeys(ids: string[], onMove: (id: string) => void) {
   const [last, setLast] = useState<string>()
   const tabStop = last !== undefined && ids.includes(last) ? last : ids[0]
 
@@ -33,7 +34,7 @@ export function useArrowKeys(ids: string[]) {
     event.preventDefault()
     buttons[next].focus({ preventScroll: true })
     buttons[next].closest('[data-line]')!.scrollIntoView({ block: 'nearest' })
-    buttons[next].click()
+    onMove(idOf(buttons[next])!)
   }
 
   return {

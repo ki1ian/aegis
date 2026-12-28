@@ -1,0 +1,28 @@
+import type { Agent, EventPage } from './types.ts'
+
+const agentPath = (key: string) => `/api/v1/agents/${encodeURIComponent(key)}`
+
+/** The newest events of one agent, newest first. */
+export function fetchEventsOf(key: string, limit: number, signal: AbortSignal) {
+  const query = new URLSearchParams({ agent: key, limit: String(limit) })
+  return request<EventPage>(`/api/v1/events?${query}`, { signal })
+}
+
+export function renameAgent(key: string, name: string) {
+  return request<Agent>(`${agentPath(key)}/name`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+}
+
+/** Goes back to the name that the agent had before someone renamed it. */
+export function forgetChosenName(key: string) {
+  return request<Agent>(`${agentPath(key)}/name`, { method: 'DELETE' })
+}
+
+async function request<T>(path: string, options: RequestInit): Promise<T> {
+  const response = await fetch(path, options)
+  if (!response.ok) throw new Error(`${path} answered ${response.status}`)
+  return (await response.json()) as T
+}
