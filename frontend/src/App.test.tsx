@@ -4,6 +4,7 @@ import type { Agent, LiveMessage, StoredEvent } from './api/types.ts'
 import App from './App.tsx'
 import { EMPTY, useLive } from './live/store.ts'
 import { PRODUCT_NAME } from './product.ts'
+import { fakeWindow } from './test/window.ts'
 
 /** Stands in for the browser's connection to the server, which the tests do not have. */
 class FakeEventSource extends EventTarget {
@@ -83,7 +84,7 @@ function rows() {
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('EventSource', FakeEventSource)
-  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  fakeWindow()
   FakeEventSource.opened = []
   useLive.setState(EMPTY, true)
 })
