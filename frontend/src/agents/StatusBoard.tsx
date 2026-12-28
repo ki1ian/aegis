@@ -9,6 +9,8 @@ import {
 import { flushSync } from 'react-dom'
 import { lastEvent } from '../events/words.ts'
 import { useLive } from '../live/store.ts'
+import { useNumbersOf } from '../telemetry/store.ts'
+import { describeToolTime } from '../telemetry/words.ts'
 import { timeSince } from '../time/duration.ts'
 import { useNow } from '../time/now.ts'
 import lineStyles from './AgentLine.module.css'
@@ -109,6 +111,27 @@ function Board({ rows }: { rows: BoardRow[] }) {
             <span role="columnheader">Callsign</span>
             <span role="columnheader">Status</span>
             <span role="columnheader">For</span>
+            <span
+              role="columnheader"
+              className={styles.load}
+              title="Share of the last 15 minutes in which the agent was active"
+            >
+              Load
+            </span>
+            <span
+              role="columnheader"
+              className={styles.number}
+              title="Events in the last 60 seconds"
+            >
+              Events/min
+            </span>
+            <span
+              role="columnheader"
+              className={styles.number}
+              title="Typical (median) time a tool ran in the last 15 minutes"
+            >
+              Tool time
+            </span>
             <span role="columnheader" className={styles.last}>
               Last event
             </span>
@@ -187,6 +210,7 @@ interface AgentLineProps {
 
 function AgentLine({ row, now, isTabStop }: AgentLineProps) {
   const { agent, parent, depth } = row
+  const numbers = useNumbersOf(agent.key)
 
   return (
     <>
@@ -211,6 +235,19 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
         <StateLabel state={agent.state} />
       </span>
       <span role="cell">{timeSince(agent.state_since, now)}</span>
+      <span
+        role="cell"
+        className={styles.load}
+        style={{ '--load': `${numbers?.load_percent ?? 0}%` } as CSSProperties}
+      >
+        {numbers ? `${numbers.load_percent}%` : '–'}
+      </span>
+      <span role="cell" className={styles.number}>
+        {numbers?.events_per_minute ?? '–'}
+      </span>
+      <span role="cell" className={styles.number}>
+        {describeToolTime(numbers?.tool_time_ms ?? null)}
+      </span>
       <span role="cell" className={styles.last}>
         <span className={styles.cut}>{lastEvent(agent)}</span>
         <span className={styles.detail}>

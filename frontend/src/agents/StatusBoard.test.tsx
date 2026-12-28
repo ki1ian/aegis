@@ -2,7 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Agent } from '../api/types.ts'
 import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
+import { NO_TELEMETRY, useTelemetry } from '../telemetry/store.ts'
 import { agent } from '../test/agent.ts'
+import { telemetry } from '../test/telemetry.ts'
 import { fakeWindow } from '../test/window.ts'
 import { NOTHING_SELECTED, selectAgent, useSelection } from './selection.ts'
 import { StatusBoard } from './StatusBoard.tsx'
@@ -29,6 +31,7 @@ beforeEach(() => {
   fakeWindow()
   useLive.setState(EMPTY, true)
   useSelection.setState(NOTHING_SELECTED)
+  useTelemetry.setState(NO_TELEMETRY, true)
 })
 
 afterEach(() => {
@@ -44,11 +47,28 @@ describe('StatusBoard', () => {
       agent('a', { role: 'reviewer', last_event_at: '2026-12-28T10:02:50Z' }),
     )
     expect(line('A').textContent).toBe(
-      'Areviewer● Active3 minTask startedheard 10 s ago',
+      'Areviewer● Active3 min–––Task startedheard 10 s ago',
     )
 
     act(() => vi.advanceTimersByTime(5000))
     expect(line('A').textContent).toContain('heard 15 s ago')
+  })
+
+  it('shows how busy each agent is', () => {
+    show(agent('a'), agent('b'))
+    const a = {
+      key: 'a',
+      events_per_minute: 12,
+      tool_time_ms: 2300,
+      load_percent: 60,
+    }
+    act(() =>
+      useTelemetry.setState({ telemetry: telemetry({}, [a]), agents: { a } }),
+    )
+
+    expect(line('A').textContent).toContain('60%122.3 s')
+    // The server leaves out agents that were quiet.
+    expect(line('B').textContent).toContain('0%0–')
   })
 
   it('names the tool that an agent waits for', () => {

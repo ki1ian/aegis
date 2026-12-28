@@ -46,6 +46,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/telemetry': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Read how busy the agents are
+     * @description Numbers about the last 15 minutes, for all agents together and for each one.
+     */
+    get: operations['current']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/stream': {
     parameters: {
       query?: never
@@ -190,6 +210,53 @@ export interface components {
     }
     Receipt: {
       status: string
+    }
+    AgentNumbers: {
+      key: string
+      /**
+       * Format: int32
+       * @description Events in the last 60 seconds
+       */
+      events_per_minute: number
+      /**
+       * Format: int64
+       * @description Typical (median) time a tool ran, or null if no tool reported its time
+       */
+      tool_time_ms: number | null
+      /**
+       * Format: int32
+       * @description Share of the time in which the agent was active. After a restart of the server, only the time since then may be known.
+       */
+      load_percent: number
+    }
+    Fleet: {
+      /**
+       * Format: int32
+       * @description Events in the last 60 seconds
+       */
+      events_per_minute: number
+      /** @description Events in each minute, oldest first. The last is the current rate. */
+      events_by_minute: number[]
+      /**
+       * Format: int64
+       * @description Typical (median) time a tool ran, or null if no tool reported its time
+       */
+      tool_time_ms: number | null
+      /**
+       * Format: int32
+       * @description Tools that ended in an error
+       */
+      tool_errors: number
+    }
+    Telemetry: {
+      /**
+       * Format: int32
+       * @description How many minutes these numbers look back
+       */
+      window_minutes: number
+      fleet: components['schemas']['Fleet']
+      /** @description Only the agents that reported something or were active in these minutes. All others were quiet. */
+      agents: components['schemas']['AgentNumbers'][]
     }
     LiveMessage: {
       agents: components['schemas']['AgentView'][]
@@ -424,6 +491,26 @@ export interface operations {
         }
         content: {
           'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  current: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Telemetry']
         }
       }
     }

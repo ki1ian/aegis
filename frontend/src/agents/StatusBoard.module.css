@@ -12,7 +12,7 @@
 .columns {
   display: grid;
   grid-template-columns:
-    minmax(8rem, 1.2fr) 8.25rem 6.5rem
+    minmax(8rem, 1.2fr) 8.25rem 6.5rem 3.5rem 4.75rem 5.25rem
     minmax(10rem, 1.4fr);
   column-gap: 0.75rem;
   align-items: center;
@@ -115,6 +115,22 @@
 
 .last {
   min-width: 0;
+  padding-left: 0.75rem;
+}
+
+.load,
+.number {
+  text-align: right;
+}
+
+/* The load as a bar below the number, to compare agents at a glance */
+.agent .load::after {
+  content: '';
+  display: block;
+  height: 0.1875rem;
+  margin-top: 0.125rem;
+  background: linear-gradient(var(--active), var(--active)) 0 / var(--load) 100%
+    no-repeat var(--line-soft);
 }
 
 .agent[data-state='offline'],
@@ -122,14 +138,34 @@
   color: var(--offline);
 }
 
-/* In a narrow panel, the last event makes room for what matters more. */
-@container (width < 36rem) {
+/* The narrower the panel, the fewer columns. The last event is in the agent's profile too. */
+@container (width < 54rem) {
   .columns {
-    grid-template-columns: minmax(0, 1fr) 7.5rem 6rem;
-    column-gap: 0.5rem;
+    grid-template-columns: minmax(0, 1fr) 8.25rem 6.5rem 3.5rem 4.75rem 5.25rem;
   }
 
   .last {
+    display: none;
+  }
+}
+
+@container (width < 40rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 7.5rem 6rem 3rem;
+    column-gap: 0.5rem;
+  }
+
+  .number {
+    display: none;
+  }
+}
+
+@container (width < 28rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 7.5rem 6rem;
+  }
+
+  .load {
     display: none;
   }
 }

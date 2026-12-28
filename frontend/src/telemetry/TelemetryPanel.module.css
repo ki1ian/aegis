@@ -1,0 +1,49 @@
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1.25rem;
+  margin: 0;
+}
+
+.readouts div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+/* The dots that lead from a name to its number */
+.readouts dt {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.readouts dt::after {
+  content: '';
+  flex: 1;
+  border-bottom: 2px dotted var(--line);
+}
+
+.readouts dd {
+  margin: 0;
+  font: 600 1rem/1.5 var(--font-data);
+}
+
+.note {
+  color: var(--text-soft);
+}
+
+.note:only-child {
+  padding: 1rem 0.75rem;
+}

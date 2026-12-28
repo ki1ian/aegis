@@ -65,7 +65,16 @@ class ApiReference {
       allow(api, "AgentView", "state", Stream.of(AgentState.values()).map(AgentState::wireName));
 
       // Answers always contain all of their fields. Fields that can be null say so themselves.
-      Stream.of("AgentList", "AgentView", "Page", "StoredEvent", "Receipt", "LiveMessage")
+      Stream.of(
+              "AgentList",
+              "AgentView",
+              "Page",
+              "StoredEvent",
+              "Receipt",
+              "LiveMessage",
+              "Telemetry",
+              "Fleet",
+              "AgentNumbers")
           .map(api.getComponents().getSchemas()::get)
           .forEach(schema -> schema.setRequired(List.copyOf(schema.getProperties().keySet())));
 

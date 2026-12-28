@@ -171,6 +171,21 @@ paths:
                 $ref: "#/components/schemas/Problem"
       security:
       - ingestionKey: []
+  /api/v1/telemetry:
+    get:
+      tags:
+      - Telemetry
+      summary: Read how busy the agents are
+      description: "Numbers about the last 15 minutes, for all agents together and\
+        \ for each one."
+      operationId: current
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Telemetry"
   /api/v1/stream:
     get:
       tags:
@@ -394,6 +409,81 @@ components:
           type: string
       required:
       - status
+    AgentNumbers:
+      type: object
+      properties:
+        key:
+          type: string
+        events_per_minute:
+          type: integer
+          format: int32
+          description: Events in the last 60 seconds
+        tool_time_ms:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Typical (median) time a tool ran, or null if no tool reported\
+            \ its time"
+        load_percent:
+          type: integer
+          format: int32
+          description: "Share of the time in which the agent was active. After a restart\
+            \ of the server, only the time since then may be known."
+      required:
+      - events_per_minute
+      - key
+      - load_percent
+      - tool_time_ms
+    Fleet:
+      type: object
+      properties:
+        events_per_minute:
+          type: integer
+          format: int32
+          description: Events in the last 60 seconds
+        events_by_minute:
+          type: array
+          description: "Events in each minute, oldest first. The last is the current\
+            \ rate."
+          items:
+            type: integer
+            format: int32
+        tool_time_ms:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: "Typical (median) time a tool ran, or null if no tool reported\
+            \ its time"
+        tool_errors:
+          type: integer
+          format: int32
+          description: Tools that ended in an error
+      required:
+      - events_by_minute
+      - events_per_minute
+      - tool_errors
+      - tool_time_ms
+    Telemetry:
+      type: object
+      properties:
+        window_minutes:
+          type: integer
+          format: int32
+          description: How many minutes these numbers look back
+        fleet:
+          $ref: "#/components/schemas/Fleet"
+        agents:
+          type: array
+          description: Only the agents that reported something or were active in these
+            minutes. All others were quiet.
+          items:
+            $ref: "#/components/schemas/AgentNumbers"
+      required:
+      - agents
+      - fleet
+      - window_minutes
     LiveMessage:
       type: object
       properties:

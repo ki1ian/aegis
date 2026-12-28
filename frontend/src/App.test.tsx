@@ -6,6 +6,7 @@ import { EMPTY, useLive } from './live/store.ts'
 import { PRODUCT_NAME } from './product.ts'
 import { agent } from './test/agent.ts'
 import { event } from './test/event.ts'
+import { telemetry } from './test/telemetry.ts'
 import { fakeWindow } from './test/window.ts'
 
 /** Stands in for the browser's connection to the server, which the tests do not have. */
@@ -54,6 +55,7 @@ function rows() {
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('EventSource', FakeEventSource)
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json(telemetry())))
   fakeWindow()
   FakeEventSource.opened = []
   useLive.setState(EMPTY, true)
