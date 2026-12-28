@@ -38,9 +38,13 @@ p {
   display: none !important;
 }
 
-/* A panel can use another palette than the page, so it sets its own text color. */
-[data-surface='panel'] {
-  background: var(--panel);
+/* These can use another palette than the page, so they set their own text color. */
+[data-surface='panel'],
+[data-surface='map'] {
+  background-color: var(--panel);
   color: var(--text);
+}
+
+[data-surface='panel'] {
   border: 1px solid var(--line);
 }

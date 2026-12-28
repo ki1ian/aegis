@@ -1,0 +1,198 @@
+.empty {
+  padding: 1rem 0.75rem;
+}
+
+/* The grid moves with the agents on it. */
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-attachment: local;
+  background-size: 2rem 2rem;
+}
+
+.map {
+  position: relative;
+}
+
+.map ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.region {
+  position: absolute;
+  border: 1px solid var(--line);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: calc(var(--title-height) - 0.25rem);
+  padding: 0 0.5rem;
+  background: var(--panel-head);
+  font: 600 0.875rem/1 var(--font-label);
+}
+
+.squad {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count,
+.attention {
+  flex: none;
+  color: var(--text-soft);
+}
+
+.attention {
+  color: var(--waiting);
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--idle);
+  stroke: currentColor;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.links [data-state='active'] {
+  color: var(--active);
+}
+
+.links [data-state='waiting'] {
+  color: var(--waiting);
+}
+
+.links [data-state='fault'],
+.links [data-state='lost_signal'] {
+  color: var(--fault);
+}
+
+/* Nothing comes through these any more. */
+.links [data-state='lost_signal'],
+.links [data-state='offline'] {
+  stroke-dasharray: 3 4;
+}
+
+.links [data-selected] {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+/* Its place is the middle of the sign. */
+.node {
+  position: absolute;
+  width: var(--cell-width);
+  height: var(--cell-height);
+  margin: calc(var(--cell-height) / -2) 0 0 calc(var(--cell-width) / -2);
+  /* Keeps the title of the squad in sight when the arrow keys move the selection */
+  scroll-margin: calc(var(--title-height) + 0.5rem) 0 0.5rem;
+  pointer-events: none;
+}
+
+.node button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  translate: -50% -50%;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  font: 600 0.8125rem/1.1 var(--font-data);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sign {
+  position: absolute;
+  inset: 0.3125rem;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+
+/* The background keeps the name readable where a link passes behind it. */
+.name {
+  position: absolute;
+  top: calc(100% - 0.0625rem);
+  left: 50%;
+  max-width: calc(var(--cell-width) - 0.25rem);
+  padding: 0 0.1875rem;
+  overflow: hidden;
+  translate: -50%;
+  background: var(--panel);
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Links leave downward from here. */
+.node[data-leads] .name {
+  top: auto;
+  bottom: calc(100% - 0.0625rem);
+}
+
+.node button:hover .name {
+  text-decoration: underline;
+}
+
+.reticle {
+  position: absolute;
+  inset: 0.0625rem;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.node[data-state='active'] {
+  color: var(--active);
+}
+
+.node[data-state='idle'] {
+  color: var(--idle);
+}
+
+.node[data-state='waiting'] {
+  color: var(--waiting);
+}
+
+.node[data-state='fault'],
+.node[data-state='lost_signal'] {
+  color: var(--fault);
+}
+
+.node[data-state='offline'],
+.node[data-state='offline'] .name {
+  color: var(--offline);
+}
+
+.node[data-state='offline'] .sign {
+  border-style: dashed;
+}
+
+.left {
+  padding: 0.5rem 0.75rem;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
