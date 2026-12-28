@@ -53,19 +53,17 @@
 
 /* The logo has a color version for each theme. Without a shade of its own, a part looks flat. */
 :root[data-theme='command'] {
-  --logo-plate: #e7f0f7;
-  --logo-sword: #101727;
-  --logo-sword-shade: #101727;
+  --logo-sword: #f5f8fb;
+  --logo-sword-shade: #d0d9e2;
   --logo-left: #e4204b;
   --logo-left-shade: #c41638;
   --logo-right: #f5cd73;
   --logo-right-shade: #d9aa53;
-  --logo-gem: #00e6a2;
-  --logo-gem-shade: #00e6a2;
+  --logo-gem: #0deba3;
+  --logo-gem-shade: #0bb78e;
 }
 
 :root[data-theme='dark'] {
-  --logo-plate: transparent;
   --logo-sword: #f5f8fb;
   --logo-sword-shade: #d0d9e2;
   --logo-left: #03e6a4;
@@ -77,7 +75,6 @@
 }
 
 :root[data-theme='light'] {
-  --logo-plate: transparent;
   --logo-sword: #101727;
   --logo-sword-shade: #101727;
   --logo-left: #01e1a1;
