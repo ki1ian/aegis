@@ -18,11 +18,13 @@
     "format:check": "prettier --check . ../tools",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:tools": "node --test \"../tools/**/*.test.mjs\""
+    "test:tools": "node --test \"../tools/**/*.test.mjs\"",
+    "generate:api": "npx --yes openapi-typescript@7.13.0 ../docs/openapi.yaml -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

@@ -44,6 +44,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - name: Check that the API types match docs/openapi.yaml
+        run: npm run generate:api && git diff --exit-code src/api/schema.d.ts
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:tools

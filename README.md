@@ -100,7 +100,11 @@ npm test               # run the tests
 npm run test:tools     # run the tests of tools/
 npm run lint           # lint
 npm run format         # format with Prettier
+npm run generate:api   # after a change to docs/openapi.yaml: update the types
 ```
+
+Open <http://localhost:5173> while the server and the simulator are running, to see the agents
+change. The development server passes requests for `/api` on to the backend.
 
 ## Continuous integration
 
