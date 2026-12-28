@@ -1,0 +1,25 @@
+.state {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.state[data-state='active'] {
+  color: var(--active);
+}
+
+.state[data-state='idle'] {
+  color: var(--idle);
+}
+
+.state[data-state='waiting'] {
+  color: var(--waiting);
+}
+
+.state[data-state='fault'],
+.state[data-state='lost_signal'] {
+  color: var(--fault);
+}
+
+.state[data-state='offline'] {
+  color: var(--offline);
+}

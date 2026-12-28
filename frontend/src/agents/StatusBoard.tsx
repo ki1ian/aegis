@@ -1,9 +1,17 @@
-import { useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react'
 import { flushSync } from 'react-dom'
 import { lastEvent } from '../events/words.ts'
 import { useLive } from '../live/store.ts'
 import { timeSince } from '../time/duration.ts'
 import { useNow } from '../time/now.ts'
+import lineStyles from './AgentLine.module.css'
 import {
   boardRows,
   type AgentRow,
@@ -11,7 +19,8 @@ import {
   type SquadRow,
 } from './rows.ts'
 import { selectAgent, useSelection } from './selection.ts'
-import { isTrouble, STATES } from './states.ts'
+import { StateLabel } from './StateLabel.tsx'
+import { isTrouble } from './states.ts'
 import styles from './StatusBoard.module.css'
 import { useVisibleLines } from './visible.ts'
 
@@ -48,6 +57,21 @@ function Board({ rows }: { rows: BoardRow[] }) {
     selectedIndex >= 0
       ? selectedIndex
       : rows.findIndex((row) => row.kind === 'agent')
+
+  // Another panel can select an agent too. The board then shows where it is, but leaves the page
+  // where it is.
+  const showSelected = useEffectEvent(() => {
+    const element = scroller.current!
+    if (selectedIndex < 0 || element.contains(document.activeElement)) return
+
+    const line = element.querySelector<HTMLElement>('[aria-current]')!
+    const top = line.offsetTop
+    const room = element.clientHeight - 2 * line.offsetHeight
+    if (top < element.scrollTop || top > element.scrollTop + room) {
+      element.scrollTop = top - room / 2
+    }
+  })
+  useLayoutEffect(() => showSelected(), [selected])
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return
@@ -117,7 +141,7 @@ function Board({ rows }: { rows: BoardRow[] }) {
               <div
                 key={row.agent.key}
                 {...line}
-                className={`${styles.agent} ${styles.columns}`}
+                className={`${lineStyles.line} ${styles.agent} ${styles.columns}`}
                 data-key={row.agent.key}
                 data-state={row.agent.state}
                 data-surface={isTrouble(row.agent.state) ? 'alarm' : undefined}
@@ -163,7 +187,6 @@ interface AgentLineProps {
 
 function AgentLine({ row, now, isTabStop }: AgentLineProps) {
   const { agent, parent, depth } = row
-  const { glyph, label } = STATES[agent.state]
 
   return (
     <>
@@ -176,7 +199,7 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
         <button
           type="button"
           tabIndex={isTabStop ? 0 : -1}
-          className={styles.name}
+          className={lineStyles.name}
           title={agent.name}
           aria-label={parent ? `${agent.name}, works for ${parent}` : undefined}
         >
@@ -184,8 +207,8 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
         </button>
         {agent.role && <span className={styles.detail}>{agent.role}</span>}
       </span>
-      <span role="cell" className={styles.state}>
-        <span aria-hidden="true">{glyph}</span> {label}
+      <span role="cell">
+        <StateLabel state={agent.state} />
       </span>
       <span role="cell">{timeSince(agent.state_since, now)}</span>
       <span role="cell" className={styles.last}>

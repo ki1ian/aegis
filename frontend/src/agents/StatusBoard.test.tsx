@@ -4,7 +4,7 @@ import type { Agent } from '../api/types.ts'
 import { applySnapshot, applyUpdate, EMPTY, useLive } from '../live/store.ts'
 import { agent } from '../test/agent.ts'
 import { fakeWindow } from '../test/window.ts'
-import { useSelection } from './selection.ts'
+import { selectAgent, useSelection } from './selection.ts'
 import { StatusBoard } from './StatusBoard.tsx'
 
 function show(...agents: Agent[]) {
@@ -33,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
@@ -134,6 +135,21 @@ describe('StatusBoard', () => {
 
     act(() => applyUpdate({ agents: [agent('new')], events: [] }))
     expect(document.activeElement!.textContent).toBe('A999')
+  })
+
+  it('scrolls to an agent that was selected in another panel', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(9000)
+    show(...Array.from({ length: 1000 }, (_, i) => agent(`a${i}`)))
+    const scroller = screen.getByRole('table').parentElement!
+
+    act(() => selectAgent('a999'))
+    expect(line('A999').getAttribute('aria-current')).toBe('true')
+    expect(scroller.scrollTop).toBe(9000)
+
+    // With the keyboard on the board, the browser keeps the line in sight by itself.
+    scroller.scrollTop = 0
+    fireEvent.click(line('A0'))
+    expect(scroller.scrollTop).toBe(0)
   })
 
   it('draws the lines around the place it is scrolled to', () => {

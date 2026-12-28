@@ -1,0 +1,41 @@
+.empty {
+  padding: 1rem 0.75rem;
+  color: var(--text-soft);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 0.875rem/1.25 var(--font-data);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 8.25rem minmax(10rem, 1.6fr) 6.5rem;
+  gap: 0.125rem 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.reason {
+  overflow-wrap: anywhere;
+}
+
+.since {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* In a narrow panel, each agent gets two rows. */
+@container (width < 36rem) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 0.5rem;
+  }
+
+  .state {
+    text-align: right;
+  }
+}
