@@ -4,10 +4,12 @@ import { Footer } from './commands/Footer.tsx'
 import { EventLog } from './events/log/EventLog.tsx'
 import { Clock } from './header/Clock.tsx'
 import { Counts } from './header/Counts.tsx'
+import { usePage } from './layout/page.ts'
 import { Shell } from './layout/Shell.tsx'
 import { useLive, type Connection } from './live/store.ts'
 import { followStream } from './live/stream.ts'
 import { Logo } from './logo/Logo.tsx'
+import { MapPage } from './map/MapPage.tsx'
 import { PRODUCT_NAME } from './product.ts'
 import { useTelemetryUpdates } from './telemetry/store.ts'
 import { useTheme } from './theme/theme.ts'
@@ -23,6 +25,7 @@ export default function App() {
   useEffect(followStream, [])
   useTelemetryUpdates()
   const theme = useTheme()
+  const page = usePage()
   const connection = useLive((live) => live.connection)
 
   return (
@@ -37,7 +40,7 @@ export default function App() {
         <Clock className={styles.clock} />
         <ThemeSwitch {...theme} />
       </header>
-      <Shell />
+      {page === 'map' ? <MapPage /> : <Shell />}
       <Footer {...theme} />
       <EventLog />
     </div>

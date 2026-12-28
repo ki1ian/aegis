@@ -1,14 +1,14 @@
-import type { Place } from './layout.ts'
+import type { Star } from './galaxy.ts'
 
 /**
  * Where a key leads on the map. Left and right go through all agents one after the other, so that
  * everyone can be reached. Up and down go to whoever is closest in that direction.
  */
 export function moveOnMap(
-  places: Place[],
+  places: Star[],
   from: string | undefined,
   key: string,
-): Place | undefined {
+): Star | undefined {
   const at = places.findIndex((place) => place.key === from)
   switch (key) {
     case 'ArrowRight':
@@ -25,10 +25,10 @@ export function moveOnMap(
   }
 }
 
-function closest(places: Place[], from: Place, key: 'ArrowUp' | 'ArrowDown') {
+function closest(places: Star[], from: Star, key: 'ArrowUp' | 'ArrowDown') {
   const direction = key === 'ArrowDown' ? 1 : -1
   // Someone a little to the side is further off than someone straight ahead.
-  const distance = ({ x, y }: Place) =>
+  const distance = ({ x, y }: Star) =>
     direction * (y - from.y) + 2 * Math.abs(x - from.x)
 
   return places

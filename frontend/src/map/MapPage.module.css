@@ -1,0 +1,49 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 24rem;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title h2 {
+  font: 600 1.125rem/1.2 var(--font-label);
+}
+
+.title p {
+  color: var(--text-soft);
+}
+
+.title button {
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.875rem;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 1rem/1 var(--font-label);
+  cursor: pointer;
+}
+
+.title button:hover {
+  border-color: var(--text-soft);
+}
+
+@media (width < 640px) {
+  .title {
+    padding-inline: 1rem;
+  }
+
+  /* On a phone, everyone tries these anyway, and the map needs the space. */
+  .title p {
+    display: none;
+  }
+}

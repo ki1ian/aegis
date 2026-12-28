@@ -5,7 +5,11 @@
 }
 
 /* With room for columns, the page is as high as the window, unless the panels need more. */
-.page:has([data-layout='full'], [data-layout='columns']) {
+.page:has(
+  [data-layout='full'],
+  [data-layout='columns'],
+  [data-layout='large-map']
+) {
   height: 100vh;
 }
 

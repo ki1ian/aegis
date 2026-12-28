@@ -3,7 +3,8 @@ import { clearSelection, useSelection } from '../agents/selection.ts'
 import { openEventLog } from '../events/log/open.ts'
 import { MODULE_IDS } from '../layout/layouts.ts'
 import { MODULES } from '../layout/modules.tsx'
-import { goToPanel } from '../layout/visit.ts'
+import { currentPage, usePage } from '../layout/page.ts'
+import { closeLargeMap, goToPanel, openLargeMap } from '../layout/visit.ts'
 import { THEME_LABELS, THEMES, type Theme } from '../theme/theme.ts'
 import { CommandBar, type Command } from './CommandBar.tsx'
 import styles from './Footer.module.css'
@@ -23,6 +24,7 @@ interface FooterProps {
 /** What the keyboard can do: a bar to find things, and the shortcuts. */
 export function Footer({ theme, chooseTheme }: FooterProps) {
   const lettersOn = useLetterKeys((letters) => letters.on)
+  const isLargeMap = usePage() === 'map'
   const bar = useRef<{ focus: () => void }>(null)
 
   const commands: Command[] = [
@@ -30,6 +32,9 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
       name: `Go to ${MODULES[id].title}`,
       run: () => goToPanel(id),
     })),
+    isLargeMap
+      ? { name: 'Back to the dashboard', run: closeLargeMap }
+      : { name: 'Open the large map', run: openLargeMap },
     { name: 'Search the event log', run: () => openEventLog() },
     ...THEMES.filter((option) => option !== theme).map((option) => ({
       name: `Use the ${THEME_LABELS[option]} theme`,
@@ -49,7 +54,7 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
       run: () => {
         // Lists use these keys themselves, and elsewhere they scroll.
         if (document.activeElement !== document.body) return false
-        goToPanel('board')
+        goToPanel(isLargeMap ? 'map' : 'board')
       },
     },
     { keys: ['Enter'], shown: ['Enter'], does: 'Inspect' },
@@ -58,6 +63,12 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
       shown: ['L'],
       does: 'Event log',
       run: () => openEventLog(),
+    },
+    {
+      keys: ['m'],
+      shown: ['M'],
+      does: 'Map',
+      run: () => (isLargeMap ? closeLargeMap() : openLargeMap()),
     },
     {
       keys: ['/'],
@@ -84,9 +95,17 @@ export function Footer({ theme, chooseTheme }: FooterProps) {
   )
 }
 
-/** From another panel to the selected agent on the board, and from there to no selection. */
+/**
+ * From another panel to the selected agent on the board, and from there to no selection. The large
+ * map closes the card of the agent first, and then itself.
+ */
 function goBack() {
   const { selected } = useSelection.getState()
+  if (currentPage() === 'map') {
+    if (selected === null) closeLargeMap()
+    else clearSelection()
+    return
+  }
   const focused = document.activeElement
   const isElsewhere =
     focused !== document.body && !focused?.closest('[data-panel="board"]')

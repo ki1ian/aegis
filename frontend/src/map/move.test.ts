@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Place } from './layout.ts'
+import type { Star } from './galaxy.ts'
 import { moveOnMap } from './move.ts'
 
 /*
@@ -7,14 +7,14 @@ import { moveOnMap } from './move.ts'
  *    d     e
  *          f
  */
-const PLACES: Place[] = [
+const PLACES: Star[] = [
   ['a', 0, 0],
   ['b', 6, 0],
   ['c', 12, 0],
   ['d', 6, 4],
   ['e', 18, 4],
   ['f', 18, 8],
-].map(([key, x, y]) => ({ key, x, y, leads: false }) as Place)
+].map(([key, x, y]) => ({ key, x, y, parent: null, size: 1 }) as Star)
 
 it.each([
   ['a', 'ArrowRight', 'b'],

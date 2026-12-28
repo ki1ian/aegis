@@ -7,6 +7,7 @@ import { NetworkMap } from '../map/NetworkMap.tsx'
 import { AgentProfile } from '../profile/AgentProfile.tsx'
 import { TelemetryPanel } from '../telemetry/TelemetryPanel.tsx'
 import type { ModuleId } from './layouts.ts'
+import { openLargeMap } from './visit.ts'
 
 interface Module {
   title: string
@@ -39,6 +40,11 @@ export const MODULES: Record<ModuleId, Module> = {
     title: 'Network map',
     tab: 'Map',
     content: <NetworkMap />,
+    action: (
+      <button type="button" onClick={openLargeMap}>
+        Open large
+      </button>
+    ),
   },
   profile: {
     title: 'Agent profile',

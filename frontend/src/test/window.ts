@@ -10,6 +10,8 @@ export function fakeWindow({ width = 1440, dark = false } = {}) {
       const minWidth = query.match(/^\(min-width: (\d+)px\)$/)
       if (minWidth) return width >= Number(minWidth[1])
       if (query === '(prefers-color-scheme: dark)') return dark
+      // Nothing flies, so that a test does not have to wait.
+      if (query === '(prefers-reduced-motion: reduce)') return true
       throw new Error(`The fake window does not know ${query}`)
     },
     addEventListener: (_: 'change', listener: () => void) =>
@@ -26,6 +28,7 @@ export function fakeWindow({ width = 1440, dark = false } = {}) {
     },
   )
   Element.prototype.scrollIntoView = () => {}
+  HTMLCanvasElement.prototype.getContext = () => null
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
   }
