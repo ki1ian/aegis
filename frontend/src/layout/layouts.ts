@@ -15,9 +15,9 @@ export interface Layout {
   name: 'full' | 'columns' | 'stack' | 'phone'
   /** The narrowest window that gets this layout, in CSS pixels. */
   minWidth: number
-  /** The modules with a place of their own, in reading order. */
-  panels: ModuleId[]
-  /** The modules that share the last place, one tab each. */
+  /** What has a place of its own, in reading order. The keyboard goes through them like this. */
+  places: (ModuleId | 'tabs')[]
+  /** The modules that share the place called tabs, one tab each. */
   tabs: ModuleId[]
 }
 
@@ -29,25 +29,25 @@ export const LAYOUTS: Layout[] = [
   {
     name: 'full',
     minWidth: 1440,
-    panels: ['board', 'map', 'attention', 'feed', 'profile', 'telemetry'],
+    places: ['board', 'map', 'profile', 'feed', 'attention', 'telemetry'],
     tabs: [],
   },
   {
     name: 'columns',
     minWidth: 1024,
-    panels: ['board', 'map', 'attention', 'feed'],
+    places: ['board', 'map', 'tabs', 'feed', 'attention'],
     tabs: ['profile', 'telemetry'],
   },
   {
     name: 'stack',
     minWidth: 640,
-    panels: ['attention', 'board', 'feed'],
+    places: ['attention', 'board', 'feed', 'tabs'],
     tabs: ['map', 'profile', 'telemetry'],
   },
   {
     name: 'phone',
     minWidth: 0,
-    panels: ['attention', 'board'],
+    places: ['attention', 'board', 'tabs'],
     tabs: ['feed', 'map', 'profile', 'telemetry'],
   },
 ]
