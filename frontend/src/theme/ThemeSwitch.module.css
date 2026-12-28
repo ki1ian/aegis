@@ -1,0 +1,53 @@
+.switch {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+/* For screen readers only: the three names already say what the control is. */
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.option + .option {
+  border-left: 1px solid var(--line);
+}
+
+.option:hover {
+  color: var(--text);
+}
+
+.option:has(:checked) {
+  background: var(--text);
+  color: var(--page);
+  font-weight: 600;
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--active);
+  outline-offset: 2px;
+}
+
+/* Covers the whole option, so that the radio button works but is not seen. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

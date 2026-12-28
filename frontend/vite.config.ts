@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      // Lets the tests read the style sheets; they are left empty otherwise.
+      css: true,
     },
   }
 })

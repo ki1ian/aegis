@@ -1,0 +1,86 @@
+/*
+ * The colors of the app. Components use these names and never a color of their own.
+ *
+ * There are two palettes, a dark and a light one. A theme decides which parts of the page use
+ * which palette:
+ *
+ *            page     panels
+ *   command  dark     light
+ *   dark     dark     dark
+ *   light    light    light
+ */
+
+/* The dark palette */
+:root {
+  color-scheme: dark;
+
+  --page: #07111f;
+  --bar: #0a1a2c;
+  --panel: #0a1d31;
+  --panel-head: #0d2540;
+  --line: #1f5580;
+  --line-soft: #17324d;
+  --text: #eaf4fc;
+  --text-soft: #a9c8e2;
+
+  --active: #35c6f0;
+  --idle: #8fb0cc;
+  --waiting: #f2b63c;
+  --fault: #ff6b81;
+  --offline: #8fb0cc;
+}
+
+/* The light palette */
+:root[data-theme='light'],
+:root[data-theme='command'] [data-surface='panel'] {
+  color-scheme: light;
+
+  --page: #dde8f0;
+  --bar: #e7f0f7;
+  --panel: #e7f0f7;
+  --panel-head: #d8e7f2;
+  --line: #9db8ce;
+  --line-soft: #c3d6e4;
+  --text: #0e2236;
+  --text-soft: #3f5870;
+
+  --active: #0a6e96;
+  --idle: #4a6178;
+  --waiting: #8a5a00;
+  --fault: #b3263f;
+  --offline: #4a6178;
+}
+
+/* The logo has a color version for each theme. Without a shade of its own, a part looks flat. */
+:root[data-theme='command'] {
+  --logo-sword: #f5f8fb;
+  --logo-sword-shade: #d0d9e2;
+  --logo-left: #e4204b;
+  --logo-left-shade: #c41638;
+  --logo-right: #f5cd73;
+  --logo-right-shade: #d9aa53;
+  --logo-gem: #0deba3;
+  --logo-gem-shade: #0bb78e;
+}
+
+:root[data-theme='dark'] {
+  --logo-sword: #f5f8fb;
+  --logo-sword-shade: #d0d9e2;
+  --logo-left: #03e6a4;
+  --logo-left-shade: #0bb88a;
+  --logo-right: #f5f8fb;
+  --logo-right-shade: #d0d9e2;
+  --logo-gem: #0deba3;
+  --logo-gem-shade: #0bb78e;
+}
+
+:root[data-theme='light'] {
+  --logo-sword: #101727;
+  --logo-sword-shade: #101727;
+  --logo-left: #01e1a1;
+  --logo-left-shade: #01e1a1;
+  --logo-right: #101727;
+  --logo-right-shade: #101727;
+  --logo-gem: #01e1a1;
+  --logo-gem-shade: #01e1a1;
+}

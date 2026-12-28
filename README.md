@@ -106,6 +106,9 @@ npm run generate:api   # after a change to docs/openapi.yaml: update the types
 Open <http://localhost:5173> while the server and the simulator are running, to see the agents
 change. The development server passes requests for `/api` on to the backend.
 
+There are three themes: Command (light panels on a dark page), Dark and Light. Their colors are in
+`frontend/src/theme/themes.css`, and components use only the names defined there.
+
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions
@@ -114,4 +117,5 @@ checks on Windows and macOS, without the database tests.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled fonts, Barlow Semi Condensed and IBM Plex Mono, are under the SIL Open
+Font License; the texts are in `frontend/public/licenses/`.
