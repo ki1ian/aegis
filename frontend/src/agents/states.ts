@@ -9,3 +9,13 @@ export const STATES: Record<AgentState, { glyph: string; label: string }> = {
   lost_signal: { glyph: '⊗', label: 'Lost signal' },
   offline: { glyph: '○', label: 'Offline' },
 }
+
+/** Whether something went wrong. Waiting is normal, but a fault or silence is not. */
+export function isTrouble(state: AgentState) {
+  return state === 'fault' || state === 'lost_signal'
+}
+
+/** Whether the agent gets no further until a person looks after it. */
+export function needsAttention(state: AgentState) {
+  return state === 'waiting' || isTrouble(state)
+}

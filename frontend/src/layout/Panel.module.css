@@ -17,7 +17,9 @@
 
 /* The content scrolls here, and it adapts to the width of its panel, not to that of the window. */
 .body {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
   overflow-y: auto;
   container-type: inline-size;

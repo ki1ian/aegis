@@ -1,9 +1,10 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Agent, LiveMessage, StoredEvent } from './api/types.ts'
+import type { LiveMessage, StoredEvent } from './api/types.ts'
 import App from './App.tsx'
 import { EMPTY, useLive } from './live/store.ts'
 import { PRODUCT_NAME } from './product.ts'
+import { agent } from './test/agent.ts'
 import { fakeWindow } from './test/window.ts'
 
 /** Stands in for the browser's connection to the server, which the tests do not have. */
@@ -42,25 +43,6 @@ class FakeEventSource extends EventTarget {
   }
 }
 
-function agent(key: string, changes: Partial<Agent> = {}): Agent {
-  return {
-    key,
-    name: key.toUpperCase(),
-    renamed: false,
-    source: 'test',
-    squad: null,
-    role: null,
-    parent_key: null,
-    state: 'active',
-    state_since: '2026-12-28T10:00:00Z',
-    first_seen_at: '2026-12-28T10:00:00Z',
-    last_event_at: '2026-12-28T10:00:00Z',
-    last_event_type: 'task.started',
-    waiting_tool: null,
-    ...changes,
-  }
-}
-
 function event(id: number): StoredEvent {
   return {
     id,
@@ -77,8 +59,8 @@ function event(id: number): StoredEvent {
 function rows() {
   return screen
     .getAllByRole('row')
-    .slice(1)
     .map((row) => row.textContent)
+    .filter((text) => /[●◇▲]/.test(text))
 }
 
 beforeEach(() => {
@@ -127,6 +109,37 @@ describe('App', () => {
     expect(rows()[0]).toContain('A● Active')
     expect(rows()[1]).toContain('B▲ Waiting')
     expect(rows()[2]).toContain('C● Active')
+  })
+
+  it('counts the agents by what they are doing', () => {
+    render(<App />)
+    const counts = () =>
+      [...screen.getByLabelText('Agents', { selector: 'dl' }).children].map(
+        (count) => count.textContent,
+      )
+    expect(counts()).toEqual([
+      'connected0',
+      'active0',
+      'attention0',
+      'offline0',
+    ])
+
+    FakeEventSource.current.send('snapshot', {
+      agents: [
+        agent('a'),
+        agent('b', { state: 'idle' }),
+        agent('c', { state: 'waiting' }),
+        agent('d', { state: 'fault' }),
+        agent('e', { state: 'lost_signal' }),
+        agent('f', { state: 'offline' }),
+      ],
+    })
+    expect(counts()).toEqual([
+      'connected5',
+      'active1',
+      'attention3',
+      'offline1',
+    ])
   })
 
   it('keeps the old data while the connection is lost, then starts over', () => {

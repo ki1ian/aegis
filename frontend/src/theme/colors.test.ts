@@ -39,7 +39,7 @@ const TEXTS = [
   'fault',
   'offline',
 ]
-const BACKGROUNDS = ['page', 'bar', 'panel', 'panel-head']
+const BACKGROUNDS = ['page', 'bar', 'panel', 'panel-head', 'tint-waiting']
 
 describe('colors', () => {
   it('measures contrast as WCAG does', () => {
@@ -48,7 +48,7 @@ describe('colors', () => {
   })
 
   it.each([
-    ['dark', ':root {'],
+    ['dark', ':root,'],
     ['light', ":root[data-theme='light'],"],
   ])('can be read in the %s palette (WCAG AA)', (_, selector) => {
     const colors = palette(selector)
@@ -60,6 +60,15 @@ describe('colors', () => {
     ).filter((result) => !(result.contrast >= 4.5))
 
     expect(tooWeak).toEqual([])
+  })
+
+  it('can be read on an alarm (WCAG AA)', () => {
+    const { panel } = palette("[data-surface='alarm'] {\n  --panel")
+    const colors = palette(':root,')
+
+    for (const text of ['text', 'text-soft', 'fault', 'active']) {
+      expect(contrast(colors[text], panel), text).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('come from the theme in every component', () => {

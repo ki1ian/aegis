@@ -10,8 +10,12 @@
  *   light    light    light
  */
 
-/* The dark palette */
-:root {
+/*
+ * The dark palette. An alarm uses it in every theme: in a light panel it is a dark bar that nobody
+ * overlooks, and in a dark panel its red background does the same.
+ */
+:root,
+[data-surface='alarm'] {
   color-scheme: dark;
 
   --page: #07111f;
@@ -28,6 +32,11 @@
   --waiting: #f2b63c;
   --fault: #ff6b81;
   --offline: #8fb0cc;
+  --tint-waiting: #2b2a26;
+}
+
+[data-surface='alarm'] {
+  --panel: #431526;
 }
 
 /* The light palette */
@@ -49,6 +58,7 @@
   --waiting: #8a5a00;
   --fault: #b3263f;
   --offline: #4a6178;
+  --tint-waiting: #f3ecd8;
 }
 
 /* The logo has a color version for each theme. Without a shade of its own, a part looks flat. */

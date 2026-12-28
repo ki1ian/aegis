@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react'
 import { vi } from 'vitest'
 
-/** Answers media queries in the tests, because jsdom has no window to measure. */
+/** Stands in for the parts of a window that jsdom does not have, because it draws nothing. */
 export function fakeWindow({ width = 1440, dark = false } = {}) {
   const listeners = new Set<() => void>()
 
@@ -17,6 +17,15 @@ export function fakeWindow({ width = 1440, dark = false } = {}) {
     removeEventListener: (_: 'change', listener: () => void) =>
       listeners.delete(listener),
   }))
+
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
+  Element.prototype.scrollIntoView = () => {}
 
   return {
     resize(newWidth: number) {
