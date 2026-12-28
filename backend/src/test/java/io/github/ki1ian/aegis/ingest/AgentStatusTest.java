@@ -110,6 +110,33 @@ class AgentStatusTest {
   }
 
   @Test
+  void aClosedParentStaysOfflineWhateverItsSubAgentReports() {
+    send("test:1", "agent.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
+    send("test:1", "agent.stopped");
+
+    at("21:01:00");
+    send("test:1:a", "tool.started");
+
+    assertState("test:1", "offline", "21:00:00");
+    assertThat(time("test:1", "last_event_at")).isEqualTo(onTheDay("21:00:00"));
+    assertState("test:1:a", "active", "21:00:00");
+  }
+
+  @Test
+  void aClosedParentComesBackWithItsOwnNextEvent() {
+    send("test:1", "agent.stopped");
+    at("21:01:00");
+    send("test:1", "agent.started");
+    assertState("test:1", "idle", "21:01:00");
+
+    // It is open again, so its sub-agent counts again.
+    at("21:02:00");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
+    assertThat(time("test:1", "last_event_at")).isEqualTo(clock.instant());
+  }
+
+  @Test
   void aSubAgentMayAppearBeforeItsParent() {
     sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "agent.started");
 

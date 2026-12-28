@@ -44,6 +44,9 @@ KESTREL needs a person's approval to use a tool.
 | `input.required`   | The agent is waiting for a person     | `kind`, `tool`                   |
 | `input.resolved`   | The person answered                   |                                  |
 
+An event from a sub-agent also shows that the agent named in `agent.parent_key` is alive. After that
+agent's own `agent.stopped` this no longer counts: it stays offline until it sends an event itself.
+
 | Payload field | Rule                                                                    |
 | ------------- | ----------------------------------------------------------------------- |
 | `tool`        | Name of the tool, up to 100 characters                                  |
