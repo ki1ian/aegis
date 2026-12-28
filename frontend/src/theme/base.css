@@ -1,0 +1,36 @@
+/* What applies to the whole page. Everything else belongs to a component. */
+:root {
+  --font-label: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-data: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 500 1rem/1.45 var(--font-label);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: 2px;
+}
+
+/* A panel can use another palette than the page, so it sets its own text color. */
+[data-surface='panel'] {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+}

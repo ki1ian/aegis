@@ -1,0 +1,42 @@
+.logo {
+  display: block;
+  height: 3.25rem;
+  padding: 0.25rem 0.375rem;
+  background: var(--logo-plate);
+}
+
+.sword {
+  fill: var(--logo-sword);
+}
+
+.swordShade {
+  fill: var(--logo-sword-shade);
+}
+
+.left {
+  fill: var(--logo-left);
+}
+
+.leftShade {
+  fill: var(--logo-left-shade);
+}
+
+.right {
+  fill: var(--logo-right);
+}
+
+.rightShade {
+  fill: var(--logo-right-shade);
+}
+
+.gem {
+  fill: var(--logo-gem);
+}
+
+.gemMiddle {
+  fill: color-mix(in srgb, var(--logo-gem), var(--logo-gem-shade));
+}
+
+.gemShade {
+  fill: var(--logo-gem-shade);
+}

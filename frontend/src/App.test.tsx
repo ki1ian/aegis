@@ -83,6 +83,7 @@ function rows() {
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('EventSource', FakeEventSource)
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
   FakeEventSource.opened = []
   useLive.setState(EMPTY, true)
 })

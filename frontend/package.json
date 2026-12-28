@@ -22,6 +22,8 @@
     "generate:api": "npx --yes openapi-typescript@7.13.0 ../docs/openapi.yaml -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
   },
   "dependencies": {
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.1"

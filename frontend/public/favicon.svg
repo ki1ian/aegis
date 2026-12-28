@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The logo for the browser tab: fewer and wider parts, on a plate that suits any tab color -->
+  <rect width="64" height="64" rx="8" fill="#07111f" />
+  <path fill="#03e6a4" d="M25 12V28L11 57L3 60Z" />
+  <path fill="#f5f8fb" d="M39 12V28L53 57L61 60Z" />
+  <path fill="#07111f" d="M32 0L40 8V30L60 20L36 50V64H28V50L4 20L24 30V8Z" />
+  <path fill="#f5f8fb" d="M32 3L37 10V32L39 37L53 25L35 48V61H29V48L11 25L25 37L27 32V10Z" />
+  <path fill="#03e6a4" d="M32 29L36 36L32 43L28 36Z" />
+</svg>
