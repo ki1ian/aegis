@@ -55,10 +55,31 @@ describe('Shell', () => {
   })
 
   it('has every module exactly once in every layout', () => {
-    for (const { panels, tabs } of LAYOUTS) {
+    for (const { places, tabs } of LAYOUTS) {
+      const panels = places.filter((place) => place !== 'tabs')
       expect([...panels, ...tabs].sort()).toEqual(Object.keys(MODULES).sort())
+      expect(places.includes('tabs')).toBe(tabs.length > 0)
     }
   })
+
+  it.each([1440, 1024])(
+    'has the profile right after the map at %i px, for the keyboard too',
+    (width) => {
+      fakeWindow({ width })
+      const { container } = render(<Shell />)
+      const places = [...container.querySelector('main')!.children].map(
+        (place) => (place as HTMLElement).style.gridArea,
+      )
+      const profile = width === 1440 ? 'profile' : 'tabs'
+      expect(places.slice(0, 5)).toEqual([
+        'board',
+        'map',
+        profile,
+        'feed',
+        'attention',
+      ])
+    },
+  )
 
   it('starts with what needs attention when there is one column', () => {
     fakeWindow({ width: 390 })

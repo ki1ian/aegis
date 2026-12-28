@@ -12,25 +12,25 @@
  */
 .shell[data-layout='full'],
 .shell[data-layout='columns'] {
-  grid-template-rows: minmax(18rem, 5fr) minmax(10rem, 3fr) minmax(16rem, 5fr);
+  grid-template-rows: minmax(18rem, 5fr) minmax(14rem, 4fr) minmax(12rem, 4fr);
   /* The smallest height of the rows, the gaps between them and the padding */
-  min-height: calc(18rem + 10rem + 16rem + 2 * 1rem + 2.5rem);
+  min-height: calc(18rem + 14rem + 12rem + 2 * 1rem + 2.5rem);
 }
 
 .shell[data-layout='full'] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-template-areas:
     'board board board map map map'
-    'board board board attention attention attention'
-    'feed feed profile profile telemetry telemetry';
+    'board board board profile profile profile'
+    'feed feed attention attention telemetry telemetry';
 }
 
 .shell[data-layout='columns'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
     'board map'
-    'board attention'
-    'feed tabs';
+    'board tabs'
+    'feed attention';
 }
 
 /* A drawing has no height of its own. */

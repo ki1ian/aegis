@@ -10,17 +10,20 @@ export function Shell() {
 
   return (
     <main className={styles.shell} data-layout={layout.name}>
-      {layout.panels.map((id) => (
-        <Panel
-          key={id}
-          id={id}
-          title={MODULES[id].title}
-          action={MODULES[id].action}
-        >
-          {MODULES[id].content}
-        </Panel>
-      ))}
-      {layout.tabs.length > 0 && <TabbedPanel ids={layout.tabs} />}
+      {layout.places.map((id) =>
+        id === 'tabs' ? (
+          <TabbedPanel key={id} ids={layout.tabs} />
+        ) : (
+          <Panel
+            key={id}
+            id={id}
+            title={MODULES[id].title}
+            action={MODULES[id].action}
+          >
+            {MODULES[id].content}
+          </Panel>
+        ),
+      )}
     </main>
   )
 }
