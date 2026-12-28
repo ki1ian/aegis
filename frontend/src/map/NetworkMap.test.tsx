@@ -33,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -87,6 +88,26 @@ describe('NetworkMap', () => {
     expect(lines[0].dataset.selected).toBe('true')
   })
 
+  it('places signs and lines on whole pixels', () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(701)
+    const map = show(
+      agent('a', { squad: 'web' }),
+      agent('b', { squad: 'web', parent_key: 'a' }),
+      agent('c', { squad: 'web', parent_key: 'a' }),
+      agent('d', { squad: 'web', parent_key: 'a' }),
+    )
+    const places = [
+      ...screen
+        .getAllByRole('button')
+        .map((button) => button.closest('li')!.style.left),
+      ...[...map.querySelectorAll('line')].map((line) =>
+        line.getAttribute('x2'),
+      ),
+    ]
+    expect(places).toHaveLength(7)
+    expect(places.filter((x) => (parseFloat(x!) * 16) % 1 !== 0)).toEqual([])
+  })
+
   it('marks the selected agent, and a click selects one', () => {
     const page = show(agent('a'), agent('b'))
     const marked = () => page.querySelector('[aria-current]')?.textContent
@@ -94,7 +115,7 @@ describe('NetworkMap', () => {
 
     fireEvent.click(node('B'))
     expect(selected()).toBe('b')
-    expect(marked()).toBe('●B')
+    expect(marked()).toBe('B')
   })
 
   it('moves the selection with the arrow keys, with one stop for Tab', () => {
@@ -104,13 +125,13 @@ describe('NetworkMap', () => {
         .getAllByRole('button')
         .filter((button) => button.tabIndex === 0)
         .map((button) => button.textContent)
-    expect(stops()).toEqual(['●A'])
+    expect(stops()).toEqual(['A'])
 
     act(() => node('A').focus())
     press('ArrowRight')
     expect(selected()).toBe('b')
     expect(document.activeElement).toBe(node('B'))
-    expect(stops()).toEqual(['●B'])
+    expect(stops()).toEqual(['B'])
 
     press('Home')
     expect(selected()).toBe('a')

@@ -95,29 +95,24 @@
 /* Its place is the middle of the sign. */
 .node {
   position: absolute;
-  width: var(--cell-width);
-  height: var(--cell-height);
-  margin: calc(var(--cell-height) / -2) 0 0 calc(var(--cell-width) / -2);
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
   /* Keeps the title of the squad in sight when the arrow keys move the selection */
-  scroll-margin: calc(var(--title-height) + 0.5rem) 0 0.5rem;
-  pointer-events: none;
+  scroll-margin: calc(var(--title-height) + 1.5rem) 0 1.5rem;
 }
 
 .node button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 2.25rem;
-  height: 2.25rem;
+  position: relative;
+  width: 100%;
+  height: 100%;
   padding: 0;
-  translate: -50% -50%;
   background: none;
   border: 0;
   border-radius: 50%;
   color: inherit;
   font: 600 0.8125rem/1.1 var(--font-data);
   cursor: pointer;
-  pointer-events: auto;
 }
 
 .sign {
@@ -128,7 +123,7 @@
   background: var(--panel);
   border: 2px solid;
   border-radius: 50%;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
