@@ -101,6 +101,17 @@ class SilenceCheckTest {
   }
 
   @Test
+  void aParentThatOnlyWentSilentComesBackWithItsSubAgent() {
+    send("test:1", null, "task.completed");
+    checkAt("10:30:00");
+    assertThat(state("test:1")).isEqualTo("offline");
+
+    send("test:1:a", "test:1", "task.started");
+
+    assertThat(state("test:1")).isEqualTo("idle");
+  }
+
+  @Test
   void aRequestForAPersonStaysOnTheListThroughTheWorkday() {
     send("test:1", null, "input.required");
 

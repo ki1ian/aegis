@@ -25,6 +25,11 @@ public record Agent(
     EventType lastEventType,
     String waitingTool) {
 
+  /** It said that it ended. An agent that only went silent is offline too, but not closed. */
+  boolean isClosed() {
+    return state == AgentState.OFFLINE && lastEventType == EventType.AGENT_STOPPED;
+  }
+
   /** The same agent after silence, not an event, changed its state. */
   Agent movedTo(AgentState newState, Instant now) {
     return new Agent(

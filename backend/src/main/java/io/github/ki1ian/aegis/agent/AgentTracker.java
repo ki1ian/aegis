@@ -26,10 +26,14 @@ public class AgentTracker {
             : updated(before, event, type, payload, receivedAt);
     agents.save(after);
 
-    // A parent can be silent for a long time while its sub-agents do the work.
+    // A parent can be silent for a long time while its sub-agents do the work. After it was closed,
+    // though, only its own events can bring it back.
     String parentKey = after.parentKey();
     if (parentKey != null && !parentKey.equals(after.key())) {
-      agents.find(parentKey).ifPresent(parent -> agents.save(stillAlive(parent, receivedAt)));
+      agents
+          .find(parentKey)
+          .filter(parent -> !parent.isClosed())
+          .ifPresent(parent -> agents.save(stillAlive(parent, receivedAt)));
     }
   }
 
