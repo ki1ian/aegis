@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { AttentionList } from '../agents/AttentionList.tsx'
 import { StatusBoard } from '../agents/StatusBoard.tsx'
+import { Feed } from '../events/Feed.tsx'
 import type { ModuleId } from './layouts.ts'
 import { Planned } from './Planned.tsx'
 
@@ -10,22 +12,18 @@ interface Module {
   content: ReactNode
 }
 
-/** What each module is called and shows. Most of them are only announced so far. */
+/** What each module is called and shows. Some are only announced so far. */
 export const MODULES: Record<ModuleId, Module> = {
   attention: {
     title: 'Needs attention',
     tab: 'Attention',
-    content: (
-      <Planned>
-        Agents that wait for you, failed or went silent will be listed here.
-      </Planned>
-    ),
+    content: <AttentionList />,
   },
   board: { title: 'Status board', tab: 'Board', content: <StatusBoard /> },
   feed: {
     title: 'Operations feed',
     tab: 'Feed',
-    content: <Planned>The newest events will appear here.</Planned>,
+    content: <Feed />,
   },
   map: {
     title: 'Network map',

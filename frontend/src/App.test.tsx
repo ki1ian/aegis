@@ -1,10 +1,11 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LiveMessage, StoredEvent } from './api/types.ts'
+import type { LiveMessage } from './api/types.ts'
 import App from './App.tsx'
 import { EMPTY, useLive } from './live/store.ts'
 import { PRODUCT_NAME } from './product.ts'
 import { agent } from './test/agent.ts'
+import { event } from './test/event.ts'
 import { fakeWindow } from './test/window.ts'
 
 /** Stands in for the browser's connection to the server, which the tests do not have. */
@@ -40,19 +41,6 @@ class FakeEventSource extends EventTarget {
     act(() => {
       this.dispatchEvent(new Event('error'))
     })
-  }
-}
-
-function event(id: number): StoredEvent {
-  return {
-    id,
-    event_id: `event-${id}`,
-    occurred_at: '2026-12-28T10:00:00Z',
-    received_at: '2026-12-28T10:00:00Z',
-    source: 'test',
-    agent_key: 'a',
-    type: 'task.started',
-    payload: {},
   }
 }
 
