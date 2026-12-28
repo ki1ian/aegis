@@ -94,7 +94,7 @@ describe('NetworkMap', () => {
 
     fireEvent.click(node('B'))
     expect(selected()).toBe('b')
-    expect(marked()).toBe('●B')
+    expect(marked()).toBe('B')
   })
 
   it('moves the selection with the arrow keys, with one stop for Tab', () => {
@@ -104,13 +104,13 @@ describe('NetworkMap', () => {
         .getAllByRole('button')
         .filter((button) => button.tabIndex === 0)
         .map((button) => button.textContent)
-    expect(stops()).toEqual(['●A'])
+    expect(stops()).toEqual(['A'])
 
     act(() => node('A').focus())
     press('ArrowRight')
     expect(selected()).toBe('b')
     expect(document.activeElement).toBe(node('B'))
-    expect(stops()).toEqual(['●B'])
+    expect(stops()).toEqual(['B'])
 
     press('Home')
     expect(selected()).toBe('a')

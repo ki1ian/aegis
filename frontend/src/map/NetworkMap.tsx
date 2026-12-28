@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom'
 import { squadsOf, type SquadRow } from '../agents/rows.ts'
 import { inspectAgent, selectAgent, useSelection } from '../agents/selection.ts'
 import { STATES } from '../agents/states.ts'
+import { StateSign } from '../agents/StateSign.tsx'
 import type { Agent } from '../api/types.ts'
 import { useLive } from '../live/store.ts'
 import { useNow } from '../time/now.ts'
@@ -214,7 +215,7 @@ interface NodeProps {
 }
 
 function Node({ place, agent, parent, isSelected, isTabStop }: NodeProps) {
-  const { glyph, label } = STATES[agent.state]
+  const { label } = STATES[agent.state]
   const relation = parent ? `, works for ${parent.name}` : ''
   const squad = agent.squad ? `, in ${agent.squad}` : ''
 
@@ -244,7 +245,7 @@ function Node({ place, agent, parent, isSelected, isTabStop }: NodeProps) {
           </svg>
         )}
         <span aria-hidden="true" className={styles.sign}>
-          {glyph}
+          <StateSign state={agent.state} />
         </span>
         <span className={styles.name}>{agent.name}</span>
       </button>

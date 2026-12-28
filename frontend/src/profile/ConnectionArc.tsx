@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { STATES } from '../agents/states.ts'
+import { StateSign } from '../agents/StateSign.tsx'
 import type { Agent } from '../api/types.ts'
 import styles from './ConnectionArc.module.css'
 import type { Connections } from './connections.ts'
@@ -67,11 +68,11 @@ export function ConnectionArc(props: ConnectionArcProps) {
         data-state={agent.state}
         style={at({ x: CENTER, y: middle })}
       >
-        {STATES[agent.state].glyph}
+        <StateSign state={agent.state} />
       </span>
       <ul aria-label="Connections">
         {shown.map((other, index) => {
-          const { glyph, label } = STATES[other.state]
+          const { label } = STATES[other.state]
           const relation =
             other === parent ? 'this agent works for it' : 'sub-agent'
           return (
@@ -85,7 +86,7 @@ export function ConnectionArc(props: ConnectionArcProps) {
                 onClick={() => onChoose(other.key)}
               >
                 <span aria-hidden="true" className={styles.sign}>
-                  {glyph}
+                  <StateSign state={other.state} />
                 </span>
                 <span className={styles.name}>{other.name}</span>
               </button>
