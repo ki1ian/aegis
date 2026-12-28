@@ -1,0 +1,31 @@
+.hints {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.hints li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.hints kbd {
+  min-width: 1.5rem;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 0.8125rem/1 var(--font-data);
+  text-align: center;
+}
+
+/* Below this width, the page is made for touch, and there is no room. The keys work all the same. */
+@media (width < 1024px) {
+  .hints {
+    display: none;
+  }
+}

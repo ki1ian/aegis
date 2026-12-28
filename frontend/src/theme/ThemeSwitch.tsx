@@ -1,9 +1,12 @@
 import styles from './ThemeSwitch.module.css'
-import { THEME_LABELS, THEMES, useTheme } from './theme.ts'
+import { THEME_LABELS, THEMES, type Theme } from './theme.ts'
 
-export function ThemeSwitch() {
-  const { theme, chooseTheme } = useTheme()
+interface ThemeSwitchProps {
+  theme: Theme
+  chooseTheme: (theme: Theme) => void
+}
 
+export function ThemeSwitch({ theme, chooseTheme }: ThemeSwitchProps) {
   return (
     <fieldset className={styles.switch}>
       <legend className={styles.legend}>Theme</legend>

@@ -1,17 +1,10 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { useSelection } from '../agents/selection.ts'
 import type { ModuleId } from './layouts.ts'
 import { MODULES } from './modules.tsx'
 import panelStyles from './Panel.module.css'
 import styles from './TabbedPanel.module.css'
+import { focusInside, useVisits } from './visit.ts'
 
 /** Several modules that share one place. The tabs take the place of the title. */
 export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
@@ -24,24 +17,17 @@ export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
   const panelId = (id: ModuleId) => `${prefix}-panel-${id}`
 
   const panel = useRef<HTMLDivElement>(null)
-  const showProfile = useEffectEvent(() => {
-    if (!ids.includes('profile')) return
-
+  useVisits(ids, (id, moveFocus) => {
     const hadFocus = panel.current!.contains(document.activeElement)
-    flushSync(() => setChosen('profile'))
-    // What had the focus may be gone together with its tab.
-    if (hadFocus && !panel.current!.contains(document.activeElement)) {
-      document.getElementById(tabId('profile'))!.focus()
+    flushSync(() => setChosen(id))
+    if (moveFocus) {
+      focusInside(document.getElementById(panelId(id))!)
+    } else if (hadFocus && !panel.current!.contains(document.activeElement)) {
+      // What had the focus is gone together with its tab.
+      document.getElementById(tabId(id))!.focus()
     }
     panel.current!.scrollIntoView({ block: 'nearest' })
   })
-  useEffect(
-    () =>
-      useSelection.subscribe((now, before) => {
-        if (now.inspections !== before.inspections) showProfile()
-      }),
-    [],
-  )
 
   function onKeyDown(event: KeyboardEvent) {
     const next = {

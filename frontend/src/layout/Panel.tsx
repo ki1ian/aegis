@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import type { ModuleId } from './layouts.ts'
 import styles from './Panel.module.css'
+import { focusInside, useVisits } from './visit.ts'
 
 interface PanelProps {
   id: ModuleId
@@ -11,9 +12,17 @@ interface PanelProps {
 /** A module in a place of its own. */
 export function Panel({ id, title, children }: PanelProps) {
   const titleId = useId()
+  const panel = useRef<HTMLElement>(null)
+  useVisits([id], (_, moveFocus) => {
+    if (!moveFocus) return
+    focusInside(panel.current!)
+    panel.current!.scrollIntoView({ block: 'nearest' })
+  })
 
   return (
     <section
+      ref={panel}
+      data-panel={id}
       data-surface="panel"
       aria-labelledby={titleId}
       className={styles.panel}

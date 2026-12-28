@@ -1,7 +1,15 @@
 import { useSyncExternalStore } from 'react'
 
-export type ModuleId =
-  'attention' | 'board' | 'feed' | 'map' | 'profile' | 'telemetry'
+/** All modules, the most important first. */
+export const MODULE_IDS = [
+  'attention',
+  'board',
+  'feed',
+  'map',
+  'profile',
+  'telemetry',
+] as const
+export type ModuleId = (typeof MODULE_IDS)[number]
 
 export interface Layout {
   name: 'full' | 'columns' | 'stack' | 'phone'

@@ -72,7 +72,9 @@ function RenameForm(props: { agent: Agent; onClose: () => void }) {
       className={styles.form}
       onSubmit={onSubmit}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose()
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        onClose()
       }}
     >
       <label htmlFor={id}>New name</label>

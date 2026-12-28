@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
+import { Footer } from './commands/Footer.tsx'
 import { Clock } from './header/Clock.tsx'
 import { Counts } from './header/Counts.tsx'
 import { Shell } from './layout/Shell.tsx'
@@ -8,6 +9,7 @@ import { followStream } from './live/stream.ts'
 import { Logo } from './logo/Logo.tsx'
 import { PRODUCT_NAME } from './product.ts'
 import { useTelemetryUpdates } from './telemetry/store.ts'
+import { useTheme } from './theme/theme.ts'
 import { ThemeSwitch } from './theme/ThemeSwitch.tsx'
 
 const CONNECTION_TEXT: Record<Connection, string> = {
@@ -19,6 +21,7 @@ const CONNECTION_TEXT: Record<Connection, string> = {
 export default function App() {
   useEffect(followStream, [])
   useTelemetryUpdates()
+  const theme = useTheme()
   const connection = useLive((live) => live.connection)
 
   return (
@@ -31,9 +34,10 @@ export default function App() {
           {CONNECTION_TEXT[connection]}
         </p>
         <Clock className={styles.clock} />
-        <ThemeSwitch />
+        <ThemeSwitch {...theme} />
       </header>
       <Shell />
+      <Footer {...theme} />
     </div>
   )
 }

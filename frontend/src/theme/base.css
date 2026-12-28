@@ -10,6 +10,11 @@
   box-sizing: border-box;
 }
 
+/* The command bar covers the lower edge of the window. */
+html {
+  scroll-padding-bottom: 4rem;
+}
+
 body {
   margin: 0;
   background: var(--page);
