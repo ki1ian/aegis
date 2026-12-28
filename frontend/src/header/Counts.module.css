@@ -1,0 +1,50 @@
+.counts {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.count {
+  padding-left: 0.75rem;
+  border-left: 2px solid currentcolor;
+}
+
+.count[data-count='active'] {
+  color: var(--active);
+}
+
+.count[data-count='attention'] {
+  color: var(--waiting);
+}
+
+.count[data-count='offline'],
+.count[data-zero] {
+  color: var(--offline);
+}
+
+.name {
+  color: var(--text-soft);
+  font: 600 0.875rem/1.2 var(--font-label);
+  text-transform: capitalize;
+}
+
+.number {
+  margin: 0;
+  /* Room for three digits, so that the header does not move when a number grows */
+  min-width: 3ch;
+  font: 600 1.375rem/1.2 var(--font-data);
+}
+
+@media (width < 640px) {
+  .counts {
+    /* A row of its own */
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .count {
+    padding-left: 0.5rem;
+  }
+}

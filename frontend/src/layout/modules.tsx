@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AgentTable } from '../agents/AgentTable.tsx'
+import { StatusBoard } from '../agents/StatusBoard.tsx'
 import type { ModuleId } from './layouts.ts'
 import { Planned } from './Planned.tsx'
 
@@ -21,7 +21,7 @@ export const MODULES: Record<ModuleId, Module> = {
       </Planned>
     ),
   },
-  board: { title: 'Status board', tab: 'Board', content: <AgentTable /> },
+  board: { title: 'Status board', tab: 'Board', content: <StatusBoard /> },
   feed: {
     title: 'Operations feed',
     tab: 'Feed',

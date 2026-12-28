@@ -28,6 +28,11 @@ p {
   outline-offset: 2px;
 }
 
+/* Without this, any "display" in a component would show what is hidden. */
+[hidden] {
+  display: none !important;
+}
+
 /* A panel can use another palette than the page, so it sets its own text color. */
 [data-surface='panel'] {
   background: var(--panel);

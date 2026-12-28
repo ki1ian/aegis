@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
+import { Clock } from './header/Clock.tsx'
+import { Counts } from './header/Counts.tsx'
 import { Shell } from './layout/Shell.tsx'
 import { useLive, type Connection } from './live/store.ts'
 import { followStream } from './live/stream.ts'
@@ -22,9 +24,11 @@ export default function App() {
       <header className={styles.header}>
         <Logo />
         <h1 className={styles.name}>{PRODUCT_NAME}</h1>
+        <Counts />
         <p role="status" className={styles.status} data-connection={connection}>
           {CONNECTION_TEXT[connection]}
         </p>
+        <Clock className={styles.clock} />
         <ThemeSwitch />
       </header>
       <Shell />
