@@ -71,6 +71,17 @@ describe('colors', () => {
     }
   })
 
+  it('can be read on the map (WCAG AA)', () => {
+    const { panel } = palette(
+      ":root[data-theme='command'] [data-surface='map'],",
+    )
+    const colors = palette(':root,')
+
+    for (const text of TEXTS) {
+      expect(contrast(colors[text], panel), text).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it('come from the theme in every component', () => {
     expect(Object.keys(componentStyles).length).toBeGreaterThan(0)
     for (const [file, css] of Object.entries(componentStyles)) {

@@ -20,31 +20,44 @@ export interface AgentRow {
 export type BoardRow = SquadRow | AgentRow
 
 /**
- * The lines of the status board: squads by name, and in each squad the agents in the order given,
- * with sub-agents under their parent. A change of state does not move an agent, so that people find
- * it where it was. Only what is entirely offline goes to the end, because closed sessions pile up.
+ * The lines of the status board: the squads, and in each squad the agents in the order given, with
+ * sub-agents under their parent. A change of state does not move an agent, so that people find it
+ * where it was. Only what is entirely offline goes to the end, because closed sessions pile up.
  */
 export function boardRows(agents: Agent[]): BoardRow[] {
-  const byName = [...groupBy(agents, 'squad')].sort(([a], [b]) => {
-    if (a === null || b === null) return a === null ? 1 : -1
-    return a.localeCompare(b)
-  })
-
   return offlineLast(
-    byName.map(([squad, members]) => [
-      {
+    squadsOf(agents).map(({ row, families }) => [
+      row,
+      ...offlineLast(families).flat(),
+    ]),
+  ).flat()
+}
+
+export interface Squad {
+  row: SquadRow
+  /** Each agent without a parent in the squad, followed by everyone who works for it. */
+  families: AgentRow[][]
+}
+
+/** The squads by name. Agents without one come last. */
+export function squadsOf(agents: Agent[]): Squad[] {
+  return [...groupBy(agents, 'squad')]
+    .sort(([a], [b]) => {
+      if (a === null || b === null) return a === null ? 1 : -1
+      return a.localeCompare(b)
+    })
+    .map(([squad, members]) => ({
+      row: {
         kind: 'squad',
         squad,
         agents: members.length,
         attention: members.filter(({ state }) => needsAttention(state)).length,
       },
-      ...offlineLast(families(members)).flat(),
-    ]),
-  ).flat()
+      families: familiesOf(members),
+    }))
 }
 
-/** Each agent without a parent in the squad, followed by everyone who works for it. */
-function families(members: Agent[]): AgentRow[][] {
+function familiesOf(members: Agent[]): AgentRow[][] {
   const children = groupBy(members, 'parent_key')
   const keys = new Set(members.map((agent) => agent.key))
   const placed = new Set<Agent>()

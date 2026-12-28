@@ -4,10 +4,10 @@
  * There are two palettes, a dark and a light one. A theme decides which parts of the page use
  * which palette:
  *
- *            page     panels
- *   command  dark     light
- *   dark     dark     dark
- *   light    light    light
+ *            page     panels   map
+ *   command  dark     light    dark
+ *   dark     dark     dark     dark
+ *   light    light    light    light
  */
 
 /*
@@ -15,7 +15,8 @@
  * overlooks, and in a dark panel its red background does the same.
  */
 :root,
-[data-surface='alarm'] {
+[data-surface='alarm'],
+:root[data-theme='command'] [data-surface='map'] {
   color-scheme: dark;
 
   --page: #07111f;
@@ -37,6 +38,11 @@
 
 [data-surface='alarm'] {
   --panel: #431526;
+}
+
+:root[data-theme='command'] [data-surface='map'],
+:root[data-theme='dark'] [data-surface='map'] {
+  --panel: #08192b;
 }
 
 /* The light palette */

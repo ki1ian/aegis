@@ -106,8 +106,11 @@ npm run generate:api   # after a change to docs/openapi.yaml: update the types
 Open <http://localhost:5173> while the server and the simulator are running, to see the agents
 change. The development server passes requests for `/api` on to the backend.
 
-There are three themes: Command (light panels on a dark page), Dark and Light. Their colors are in
-`frontend/src/theme/themes.css`, and components use only the names defined there.
+There are three themes: Command (light panels and a dark map on a dark page), Dark and Light. Their
+colors are in `frontend/src/theme/themes.css`, and components use only the names defined there.
+
+The network map shows the agents of each squad, with a line from each sub-agent to the agent it works
+for. An agent leaves the map after an hour offline; the status board still has it.
 
 The bar at the lower edge finds agents and commands. These keys work anywhere on the page: `/` for
 the bar, `L` for the event log, `T` for the next theme, the arrow keys to select an agent, `Enter` to

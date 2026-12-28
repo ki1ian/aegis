@@ -3,10 +3,10 @@ import { AttentionList } from '../agents/AttentionList.tsx'
 import { StatusBoard } from '../agents/StatusBoard.tsx'
 import { Feed } from '../events/Feed.tsx'
 import { openEventLog } from '../events/log/open.ts'
+import { NetworkMap } from '../map/NetworkMap.tsx'
 import { AgentProfile } from '../profile/AgentProfile.tsx'
 import { TelemetryPanel } from '../telemetry/TelemetryPanel.tsx'
 import type { ModuleId } from './layouts.ts'
-import { Planned } from './Planned.tsx'
 
 interface Module {
   title: string
@@ -17,7 +17,7 @@ interface Module {
   action?: ReactNode
 }
 
-/** What each module is called and shows. Some are only announced so far. */
+/** What each module is called and shows. */
 export const MODULES: Record<ModuleId, Module> = {
   attention: {
     title: 'Needs attention',
@@ -38,9 +38,7 @@ export const MODULES: Record<ModuleId, Module> = {
   map: {
     title: 'Network map',
     tab: 'Map',
-    content: (
-      <Planned>Agents and their connections will be drawn here.</Planned>
-    ),
+    content: <NetworkMap />,
   },
   profile: {
     title: 'Agent profile',
