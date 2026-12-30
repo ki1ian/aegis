@@ -38,6 +38,7 @@
 .readouts dd {
   margin: 0;
   font: 600 1rem/1.5 var(--font-data);
+  white-space: nowrap;
 }
 
 .note {

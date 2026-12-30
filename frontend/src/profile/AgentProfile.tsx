@@ -46,7 +46,10 @@ function Profile({ agent }: { agent: Agent }) {
       'Events per minute',
       numbers ? numbers.events_per_minute.toLocaleString('en') : '–',
     ],
-    ['Tool time, 15 min', describeToolTime(numbers?.tool_time_ms ?? null)],
+    [
+      'Typical tool time, 15 min',
+      describeToolTime(numbers?.tool_time_ms ?? null),
+    ],
     ['Last heard', `${timeSince(agent.last_event_at, now)} ago`],
     ['Squad', agent.squad ?? 'None'],
     ['Role', agent.role],

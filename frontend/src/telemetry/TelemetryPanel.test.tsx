@@ -58,7 +58,7 @@ describe('TelemetryPanel', () => {
 
     expect(server.mock.calls[0][0]).toBe('/api/v1/telemetry')
     expect(readout('Events per minute, all agents')).toBe('1,200')
-    expect(readout('Tool time, 15 min')).toBe('2.3 s')
+    expect(readout('Typical tool time')).toBe('2.3 s')
     expect(readout('Tool errors, 15 min')).toBe('3')
   })
 

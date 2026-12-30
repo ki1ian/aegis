@@ -94,7 +94,7 @@ describe('AgentProfile', () => {
     expect(facts()).toMatchObject({
       'Load, 15 min': '–',
       'Events per minute': '–',
-      'Tool time, 15 min': '–',
+      'Typical tool time, 15 min': '–',
     })
 
     const a = {
@@ -109,7 +109,7 @@ describe('AgentProfile', () => {
     expect(facts()).toMatchObject({
       'Load, 15 min': '60%',
       'Events per minute': '12',
-      'Tool time, 15 min': '2.3 s',
+      'Typical tool time, 15 min': '2.3 s',
     })
 
     // The server leaves out agents that were quiet.
@@ -118,7 +118,7 @@ describe('AgentProfile', () => {
     expect(facts()).toMatchObject({
       'Load, 15 min': '0%',
       'Events per minute': '0',
-      'Tool time, 15 min': '–',
+      'Typical tool time, 15 min': '–',
     })
   })
 
