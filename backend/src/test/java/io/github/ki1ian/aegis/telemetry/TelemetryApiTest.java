@@ -94,6 +94,20 @@ class TelemetryApiTest {
   }
 
   @Test
+  void measuresAToolWhoseSenderDoesNotSayHowLongItTook() throws Exception {
+    send("10:05:00", "tool:1", "tool.started", Map.of("tool", "Bash"));
+    // Another agent that uses the same tool must not get in the way.
+    send("10:05:01", "tool:2", "tool.started", Map.of("tool", "Bash"));
+    send("10:05:03", "tool:1", "tool.finished", Map.of("tool", "Bash"));
+    send("10:05:09", "tool:2", "tool.finished", Map.of("tool", "Bash", "duration_ms", 100));
+
+    String numbers = numbers();
+
+    assertThat(ofAgent(numbers, "tool:1")).containsEntry("tool_time_ms", 3000);
+    assertThat(ofAgent(numbers, "tool:2")).containsEntry("tool_time_ms", 100);
+  }
+
+  @Test
   void tellsHowMuchOfTheTimeAnAgentWasActive() throws Exception {
     send("10:03:00", "load:1", "task.started");
     send("10:06:00", "load:1", "task.completed");

@@ -1,15 +1,19 @@
 package io.github.ki1ian.aegis.ingest;
 
 import io.github.ki1ian.aegis.agent.AgentTracker;
+import io.github.ki1ian.aegis.event.EventFilter;
+import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.EventRequest;
 import io.github.ki1ian.aegis.event.EventStore;
 import io.github.ki1ian.aegis.event.EventType;
 import io.github.ki1ian.aegis.event.InvalidEventException;
 import io.github.ki1ian.aegis.event.PayloadField;
+import io.github.ki1ian.aegis.event.StoredEvent;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -22,11 +26,13 @@ public class EventService {
   static final int SCHEMA_VERSION = 1;
 
   private final EventStore events;
+  private final EventHistory history;
   private final AgentTracker agents;
   private final Clock clock;
 
-  EventService(EventStore events, AgentTracker agents, Clock clock) {
+  EventService(EventStore events, EventHistory history, AgentTracker agents, Clock clock) {
     this.events = events;
+    this.history = history;
     this.agents = agents;
     this.clock = clock;
   }
@@ -55,6 +61,9 @@ public class EventService {
 
     events.waitForTurn();
     Instant receivedAt = clock.instant();
+    if (type == EventType.TOOL_FINISHED) {
+      addDurationIfMissing(payload, event.agent().key(), receivedAt);
+    }
     if (!events.save(event, type, payload, receivedAt)) {
       return false;
     }
@@ -79,6 +88,20 @@ public class EventService {
       allowed.put(field.wireName(), value);
     }
     return allowed;
+  }
+
+  private void addDurationIfMissing(Map<String, Object> payload, String agentKey, Instant end) {
+    String duration = PayloadField.DURATION_MS.wireName();
+    if (payload.containsKey(duration)) {
+      return;
+    }
+    List<StoredEvent> latest =
+        history.find(
+            new EventFilter(agentKey, List.of(), List.of(), null, null),
+            null,
+            ToolTimes.EVENTS_TO_LOOK_AT);
+    ToolTimes.measure(latest, payload.get(PayloadField.TOOL.wireName()), end)
+        .ifPresent(milliseconds -> payload.put(duration, milliseconds));
   }
 
   private static String allTypeNames() {

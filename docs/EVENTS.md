@@ -60,6 +60,11 @@ An agent without `agent.name` gets a name from the server: a sub-agent its role 
 | `kind`        | `approval` or `question`                                                |
 | `reason`      | A short code without spaces, such as `rate_limit`, up to 100 characters |
 
+Leave out `duration_ms` if you do not know it. The server then measures from the `tool.started` to the
+`tool.finished` with the same `tool`, by the time at which they arrive. It leaves the duration open when
+that could be wrong: when the agent runs the same tool twice side by side, or waits for a person in
+between.
+
 A `task.interrupted` with the reason `permission_denied` is shown as a refused permission instead of an
 interruption.
 

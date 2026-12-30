@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.ki1ian.aegis.agent.AgentTracker;
+import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.EventStore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,6 +42,7 @@ class EventEndpointTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private EventStore store;
+  @MockitoBean private EventHistory history;
   @MockitoBean private AgentTracker agents;
 
   @Test
