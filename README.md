@@ -7,8 +7,8 @@ Aegis collects small status events from coding agents such as Claude Code and Co
 shows every agent on one live screen. It only observes: it never runs, steers or
 approves agents, and it stores metadata only, never prompts or file contents.
 
-> **Status:** in development. The dashboard works, with Claude Code and with simulated agents. For now
-> it has to be started from source.
+> **Status:** in development. The dashboard works, with Claude Code, Codex and simulated agents. For now it
+> has to be started from source.
 
 ## Repository layout
 
@@ -97,12 +97,13 @@ node tools/simulator/simulator.mjs trouble  # 12 agents that fail, ask and crash
 
 ### Real agents
 
-With the server running, this connects Claude Code. Sessions that you start afterwards show up on the
-dashboard. [docs/CONNECT.md](docs/CONNECT.md) explains what it changes, what is sent, and how to undo
-it.
+With the server running, this connects Claude Code or Codex. Sessions that you start afterwards show up
+on the dashboard. [docs/CONNECT.md](docs/CONNECT.md) explains what it changes, what is sent, and how to
+undo it.
 
 ```bash
-node tools/forwarder/setup.mjs
+node tools/forwarder/setup.mjs         # Claude Code
+node tools/forwarder/setup.mjs codex   # Codex
 ```
 
 ### Frontend
@@ -132,7 +133,7 @@ and sessions after an hour, at the end of the board.
 
 The network map draws the fleet like a galaxy. Far out, each squad is a glowing cluster that shows how
 many of its agents need you. Closer, there are the agents, with a line from each sub-agent to the
-agent it works for. Click a squad, scroll or pinch to zoom, and drag to move. *Open large* gives
+agent it works for. Click a squad, scroll or pinch to zoom, and drag to move. _Open large_ gives
 the map a page of its own. An agent leaves the map after an hour offline; the status board still has
 it, among the earlier sessions.
 

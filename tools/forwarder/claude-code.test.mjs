@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { HOOKS, translate } from './claude-code.mjs'
+import { hooks, translate } from './claude-code.mjs'
+
+const HOOKS = Object.keys(hooks('forward.mjs'))
 
 /** Text that must never leave the computer's own Claude Code. */
 const PRIVATE = 'PRIVATE'

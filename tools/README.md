@@ -27,14 +27,16 @@ After you stop the simulator, the server sees them go silent too.
 
 ## Forwarder
 
-Connects Claude Code to Aegis. [docs/CONNECT.md](../docs/CONNECT.md) is the guide for users.
+Connects Claude Code and Codex to Aegis. [docs/CONNECT.md](../docs/CONNECT.md) is the guide for users.
 
-| File                        | Job                                                            |
-| --------------------------- | -------------------------------------------------------------- |
-| `forwarder/setup.mjs`       | Connects and disconnects, and checks the server and the key    |
-| `forwarder/settings.mjs`    | Adds Aegis to Claude Code's settings, and takes it out         |
-| `forwarder/forward.mjs`     | Started by Claude Code for each message. Sends one event       |
-| `forwarder/claude-code.mjs` | Knows what each message means, and which details may be passed |
+| File                        | Job                                                                      |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `forwarder/setup.mjs`       | Connects and disconnects, and checks the server and the key              |
+| `forwarder/settings.mjs`    | Adds Aegis to the settings of an agent tool, and takes it out            |
+| `forwarder/forward.mjs`     | Started by the agent tool for each message. Sends one event              |
+| `forwarder/event.mjs`       | Puts an event together from single details, so that nothing else is sent |
+| `forwarder/claude-code.mjs` | Knows Claude Code: what its messages mean, and where its settings are    |
+| `forwarder/codex.mjs`       | The same for Codex                                                       |
+| `forwarder/agent-tools.mjs` | The list of these agent tools                                            |
 
-Everything that is specific to Claude Code's messages is in `claude-code.mjs`, so a change there
-touches one place.
+Everything that is specific to one agent tool is in its own file, so a change there touches one place.
