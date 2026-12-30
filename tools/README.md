@@ -25,6 +25,11 @@ A crashed agent just goes silent, as it would in real life. The server marks it 
 The made-up agents have keys that begin with `simulator:`, and every run uses the same ones.
 After you stop the simulator, the server sees them go silent too.
 
+## Smoke test
+
+`node tools/smoke-test.mjs` checks that a running Aegis delivers the page and takes an event. CI runs it
+against the container. It leaves an offline agent behind, so it is not meant for an Aegis in use.
+
 ## Forwarder
 
 Connects Claude Code and Codex to Aegis. [docs/CONNECT.md](../docs/CONNECT.md) is the guide for users.

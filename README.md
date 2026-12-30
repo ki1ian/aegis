@@ -7,8 +7,35 @@ Aegis collects small status events from coding agents such as Claude Code and Co
 shows every agent on one live screen. It only observes: it never runs, steers or
 approves agents, and it stores metadata only, never prompts or file contents.
 
-> **Status:** in development. The dashboard works, with Claude Code, Codex and simulated agents. For now it
-> has to be started from source.
+> **Status:** in development. The dashboard works, with Claude Code, Codex and simulated agents.
+
+## Run Aegis
+
+You need [Docker Desktop](https://docs.docker.com/get-started/get-docker/) (or Docker Engine on Linux)
+and a copy of this repository. The steps are the same on macOS, Windows and Linux. On Windows, Docker
+needs [WSL 2](https://learn.microsoft.com/windows/wsl/install), and virtualization turned on in the
+computer's BIOS or UEFI settings.
+
+1. Copy `.env.example` to `.env` and fill in the two empty values: any password for `DB_PASSWORD`, and
+   any random text of 16 characters or more for `API_KEY`. Use only letters and digits: some symbols
+   have a special meaning in this file. `.env` is ignored by git and must never be committed.
+2. In the folder of this repository, run:
+
+   ```bash
+   docker compose up -d --wait --build
+   ```
+
+   The first time takes a few minutes. It is ready when both containers are `Healthy`.
+
+3. Open <http://localhost:8080>.
+4. Connect Claude Code or Codex as described in [docs/CONNECT.md](docs/CONNECT.md). This needs
+   [Node.js 26](https://nodejs.org/) on your computer.
+
+Aegis can only be reached from your own computer. It starts again together with Docker, until you stop it
+with `docker compose down`. The data is kept. To update, run `git pull` and the command from step 2 again.
+
+If port 8080 or 5432 is taken, change `SERVER_PORT` or `DB_PORT` in `.env`. After any change to `.env`, run
+the command from step 2 again.
 
 ## Repository layout
 
@@ -22,16 +49,14 @@ approves agents, and it stores metadata only, never prompts or file contents.
 
 ## Development setup
 
-These steps work the same on macOS, Windows and Linux.
+To work on Aegis itself, run the server and the page from source, and only the database in Docker. These
+steps work the same on macOS, Windows and Linux.
 
 ### Prerequisites
 
 - [Java 25](https://adoptium.net/) (a JDK, for example Eclipse Temurin)
 - [Node.js 26](https://nodejs.org/) (includes npm)
-- [Docker Desktop](https://docs.docker.com/get-started/get-docker/) (or Docker Engine on
-  Linux), for the database and the database tests. On Windows it needs
-  [WSL 2](https://learn.microsoft.com/windows/wsl/install), and virtualization turned on in the
-  computer's BIOS or UEFI settings
+- Docker, as described under [Run Aegis](#run-aegis), for the database and the database tests
 - Git
 
 Maven does not need to be installed: the backend ships with the Maven Wrapper
@@ -39,17 +64,17 @@ Maven does not need to be installed: the backend ships with the Maven Wrapper
 
 ### Configuration
 
-Copy `.env.example` to `.env` and fill in the two empty values: any password for
-`DB_PASSWORD`, and any random text of 16 characters or more for `API_KEY`. `.env` is ignored
-by git and must never be committed. Use only letters and digits: some symbols have a special meaning
-in this file.
+Create `.env` as in step 1 of [Run Aegis](#run-aegis).
 
 ### Database
 
 ```bash
-docker compose up -d --wait  # start PostgreSQL in the background
-docker compose down          # stop it; the data is kept
+docker compose up -d --wait db  # start only PostgreSQL, in the background
+docker compose down             # stop it; the data is kept
 ```
+
+Without `db` at the end, the server starts in Docker as well. It then takes port 8080, which the server
+from source needs.
 
 The backend creates and updates its tables when it starts.
 
@@ -148,7 +173,8 @@ The event log finds everything that was received in the last 30 days, by text (a
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions
-(`.github/workflows/ci.yml`). A separate, manually started workflow runs the same
+(`.github/workflows/ci.yml`). It also builds the container, starts it with Docker Compose and checks that
+the page loads and an event arrives. A separate, manually started workflow runs the same
 checks on Windows and macOS, without the database tests.
 
 ## License
