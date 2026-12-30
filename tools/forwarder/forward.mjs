@@ -9,9 +9,13 @@
 import { randomUUID } from 'node:crypto'
 import { text } from 'node:stream/consumers'
 import { readServer } from '../server.mjs'
-import { translate } from './claude-code.mjs'
+import { AGENT_TOOLS } from './agent-tools.mjs'
 
 const LONGEST_WAIT_MS = 500
+
+// Codex is named at the end of the command, see codex.mjs. Without a name it is Claude Code.
+const { translate } =
+  AGENT_TOOLS[process.argv.at(-1)] ?? AGENT_TOOLS['claude-code']
 
 try {
   const message = JSON.parse(await text(process.stdin))

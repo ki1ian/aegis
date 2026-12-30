@@ -1,3 +1,9 @@
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { code, name, toEvent } from './event.mjs'
+
+export const NAME = 'Claude Code'
+
 /**
  * What each message from Claude Code means for Aegis. Claude Code runs a "hook" when something
  * happens and hands it a message about it.
@@ -27,38 +33,29 @@ const MEANINGS = {
   SessionEnd: ({ reason }) => ['agent.stopped', { reason: code(reason) }],
 }
 
-export const HOOKS = Object.keys(MEANINGS)
-
-/**
- * Turns a message into the parts of an Aegis event, or into null if there is nothing to report.
- *
- * The result is put together from single, named details. Everything else in the message, such as the
- * prompt, commands and file contents, is left behind here and never sent.
- */
+/** The parts of an Aegis event, or null if there is nothing to report. */
 export function translate(message, projectFolder) {
-  if (!Object.hasOwn(MEANINGS, message.hook_event_name)) return null
-  if (!name(message.session_id)) return null
+  const folder = projectFolder ?? message.cwd
+  // Several copies of one project (worktrees) are one squad.
+  const [project] = String(folder ?? '').split(
+    /[\\/]\.claude[\\/]worktrees[\\/]/,
+  )
+  return toEvent('claude-code', MEANINGS, message, project)
+}
 
-  const isSubAgent = Boolean(message.agent_id)
-  // Claude Code has small helpers of its own, for example to summarize. They have no type.
-  if (isSubAgent && !name(message.agent_type)) return null
-
-  const meaning = MEANINGS[message.hook_event_name](message)
-  if (!meaning) return null
-  const [type, payload] = meaning
-
-  const session = `claude-code:${message.session_id}`
-  return {
-    source: 'claude-code',
-    agent: {
-      key: isSubAgent ? `${session}:${message.agent_id}` : session,
-      squad: squad(projectFolder ?? message.cwd),
-      role: name(message.agent_type),
-      parent_key: isSubAgent ? session : undefined,
-    },
-    type,
-    payload,
+/** The hooks to turn on. Given as separate parts, the path may contain spaces, on Windows too. */
+export function hooks(forwarder) {
+  const hook = {
+    type: 'command',
+    command: 'node',
+    args: [forwarder],
+    timeout: 5,
   }
+  return Object.fromEntries(Object.keys(MEANINGS).map((on) => [on, hook]))
+}
+
+export function settingsFile({ CLAUDE_CONFIG_DIR }) {
+  return join(CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude'), 'settings.json')
 }
 
 function finished({ tool_name, duration_ms }, outcome) {
@@ -73,30 +70,4 @@ function finished({ tool_name, duration_ms }, outcome) {
           : undefined,
     },
   ]
-}
-
-/** The name of the project's folder. Several copies of one project (worktrees) are one squad. */
-function squad(folder) {
-  const project = String(folder ?? '').split(
-    /[\\/]\.claude[\\/]worktrees[\\/]/,
-  )[0]
-  return name(project.split(/[\\/]/).findLast((part) => part !== ''))
-}
-
-/** A short text that the event format accepts, or undefined. */
-function name(value) {
-  if (typeof value !== 'string') return undefined
-  return (
-    value
-      .replaceAll(/\p{Cc}/gu, ' ')
-      .trim()
-      .slice(0, 100) || undefined
-  )
-}
-
-/** A code such as "rate_limit". A sentence is not a code and could say too much. */
-function code(value) {
-  return typeof value === 'string' && /^[\w.-]{1,100}$/.test(value)
-    ? value
-    : undefined
 }

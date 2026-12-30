@@ -1,14 +1,22 @@
 /** Starts the two programs for real, against a stand-in for the server. */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { json, text } from 'node:stream/consumers'
 import { after, before, beforeEach, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { HOOKS } from './claude-code.mjs'
+import { hooks as claudeCodeHooks } from './claude-code.mjs'
+import { hooks as codexHooks } from './codex.mjs'
+import { isConnected } from './settings.mjs'
 
 const KEY = 'test-key-0123456789'
 const PROMPT = JSON.stringify({
@@ -36,9 +44,14 @@ beforeEach(() => {
 })
 
 /** Runs a program to its end. */
-async function run(program, { args = [], input = '', env = {} } = {}) {
+function run(program, { args = [], ...options } = {}) {
   const path = fileURLToPath(new URL(program, import.meta.url))
-  const child = spawn(process.execPath, [path, ...args], {
+  return start(process.execPath, [path, ...args], options)
+}
+
+async function start(command, args, { shell = false, input = '', env = {} }) {
+  const child = spawn(command, args, {
+    shell,
     env: {
       ...process.env,
       API_KEY: KEY,
@@ -75,6 +88,21 @@ test('the forwarder sends one event with the key', async () => {
   })
 })
 
+test('the command for Codex works in a shell, wherever the folder is', async () => {
+  const folder = join(
+    mkdtempSync(join(tmpdir(), 'aegis-codex-')),
+    "side projects (new) & 'old'",
+  )
+  cpSync(fileURLToPath(new URL('..', import.meta.url)), folder, {
+    recursive: true,
+  })
+  const { command } = codexHooks(join(folder, 'forwarder', 'forward.mjs')).Stop
+  const input = JSON.stringify({ ...JSON.parse(PROMPT), cwd: '/home/me/shop' })
+
+  assert.deepEqual(await start(command, [], { shell: true, input }), SILENT)
+  assert.deepEqual(received[0].body.agent, { key: 'codex:s1', squad: 'shop' })
+})
+
 test('the forwarder stays silent whatever goes wrong', async () => {
   const off = { AEGIS_URL: 'http://127.0.0.1:1' }
   assert.deepEqual(
@@ -108,7 +136,10 @@ test('the setup connects, checks the key, and disconnects', async () => {
   assert.match(connected.output, /accepts the key/)
   const settings = JSON.parse(readFileSync(file, 'utf8'))
   assert.equal(settings.model, 'opus')
-  assert.deepEqual(Object.keys(settings.hooks), HOOKS)
+  assert.deepEqual(
+    Object.keys(settings.hooks),
+    Object.keys(claudeCodeHooks('')),
+  )
   assert.ok(existsSync(settings.hooks.Stop[0].hooks[0].args[0]))
 
   answer = answerWith(401)
@@ -117,6 +148,29 @@ test('the setup connects, checks the key, and disconnects', async () => {
 
   await run('setup.mjs', { env, args: ['--remove'] })
   assert.equal(readFileSync(file, 'utf8'), original)
+})
+
+test('the setup connects Codex in its own file', async () => {
+  const folder = join(mkdtempSync(join(tmpdir(), 'aegis-setup-')), 'new')
+  const env = { CODEX_HOME: folder }
+  const file = join(folder, 'hooks.json')
+
+  answer = answerWith(400)
+  const { output } = await run('setup.mjs', { env, args: ['codex'] })
+  assert.match(output, /review the new hooks/)
+  assert.match(output, /accepts the key/)
+  assert.ok(isConnected(JSON.parse(readFileSync(file, 'utf8'))))
+
+  await run('setup.mjs', { env, args: ['codex', '--remove'] })
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), {})
+})
+
+test('the setup refuses words it does not know', async () => {
+  for (const args of [['copilot'], ['codex', 'codex'], ['--undo']]) {
+    const { status, errors } = await run('setup.mjs', { args })
+    assert.equal(status, 1)
+    assert.match(errors, /Connect Codex/)
+  }
 })
 
 test('the setup does not touch settings it cannot read', async () => {
