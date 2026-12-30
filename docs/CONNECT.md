@@ -77,7 +77,7 @@ at most half a second longer when the server does not answer.
 2. Start a new session, and type `/hooks` in it. The list should show the forwarder.
 3. Check that `node --version` works in the terminal in which you start Claude Code.
 
-Tested with Claude Code 2.1.358.
+Tested with Claude Code 2.1.358 on Linux, and with live sessions on Windows 10.
 
 ## Codex
 
@@ -154,9 +154,11 @@ PowerShell for every hook.
 
 ### What has been tried
 
-Tested with the command line version of Codex 0.180.0 on Linux, with a stand-in for the model instead of
-an account. Not tried yet: a real account, Codex on macOS and Windows, the desktop app and the editor
-extension. The desktop app has a **Hooks** page of its own in its settings, where you review them.
+Every row of the table above was tested with the command line version of Codex 0.180.0 on Linux, with a
+stand-in for the model. On Windows 10, Codex was used in the terminal and in the VS Code extension: the
+status and permissions showed up, and Codex kept working with Aegis closed. The tool times were not
+checked there. Not tried yet: macOS and the desktop app, which has a **Hooks** page of its own in its
+settings, where you review them.
 
 Codex can also use a model on your own computer, without an account, through
 [Ollama](https://ollama.com) or LM Studio: `codex --oss`. The hooks are the same.
