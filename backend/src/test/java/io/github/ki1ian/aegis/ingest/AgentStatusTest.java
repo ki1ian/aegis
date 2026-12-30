@@ -120,7 +120,47 @@ class AgentStatusTest {
 
     assertState("test:1", "offline", "21:00:00");
     assertThat(time("test:1", "last_event_at")).isEqualTo(onTheDay("21:00:00"));
-    assertState("test:1:a", "active", "21:00:00");
+    // It reports something, so it did not end with its session after all.
+    assertState("test:1:a", "active", "21:01:00");
+  }
+
+  @Test
+  void subAgentsGoOfflineTogetherWithTheirSession() {
+    send("test:1", "agent.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "tool.started");
+    sendAs(new EventRequest.Agent("test:1:b", null, null, null, "test:1:a"), "input.required");
+    sendAs(new EventRequest.Agent("test:1:c", null, null, null, "test:1"), "agent.stopped");
+    sendAs(new EventRequest.Agent("test:2:a", null, null, null, "test:2"), "task.started");
+
+    at("21:01:00");
+    send("test:1", "agent.stopped");
+
+    assertState("test:1:a", "offline", "21:01:00");
+    assertState("test:1:b", "offline", "21:01:00");
+    // This one had already ended, and the next one belongs to another session.
+    assertState("test:1:c", "offline", "21:00:00");
+    assertState("test:2:a", "active", "21:00:00");
+    assertThat(
+            jdbc.sql(
+                    """
+                    SELECT agent_key || ' ' || (payload ->> 'reason') FROM events
+                    WHERE type = 'system.offline' ORDER BY id
+                    """)
+                .query(String.class)
+                .list())
+        .containsExactly("test:1:a parent_stopped", "test:1:b parent_stopped");
+  }
+
+  @Test
+  void aSubAgentThatStopsLeavesItsSessionAndTheOthersAlone() {
+    send("test:1", "task.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
+    sendAs(new EventRequest.Agent("test:1:b", null, null, null, "test:1"), "task.started");
+
+    send("test:1:a", "agent.stopped");
+
+    assertThat(column("test:1", "state")).isEqualTo("active");
+    assertThat(column("test:1:b", "state")).isEqualTo("active");
   }
 
   @Test

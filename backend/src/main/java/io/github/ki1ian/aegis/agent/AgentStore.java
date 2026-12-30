@@ -38,6 +38,14 @@ class AgentStore {
         .list();
   }
 
+  List<Agent> findSubAgentsNotOffline(String parentKey) {
+    return jdbc.sql(
+            "SELECT * FROM agents WHERE parent_key = ? AND state <> 'offline' ORDER BY agent_key")
+        .param(parentKey)
+        .query(AgentStore::toAgent)
+        .list();
+  }
+
   /**
    * Names on the board right now, own and chosen ones. Agents that are offline no longer hold on to
    * theirs.

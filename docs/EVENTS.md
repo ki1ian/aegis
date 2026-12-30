@@ -46,6 +46,7 @@ KESTREL needs a person's approval to use a tool.
 
 An event from a sub-agent also shows that the agent named in `agent.parent_key` is alive. After that
 agent's own `agent.stopped` this no longer counts: it stays offline until it sends an event itself.
+Its sub-agents go offline together with it. One that is still running comes back with its next event.
 
 | Payload field | Rule                                                                    |
 | ------------- | ----------------------------------------------------------------------- |

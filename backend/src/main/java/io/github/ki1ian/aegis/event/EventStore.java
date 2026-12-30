@@ -69,17 +69,19 @@ public class EventStore {
    * Records something the server noticed itself, such as an agent going silent, so that it shows up
    * in the agent's history. Senders cannot use these types.
    */
-  public void saveSystemEvent(String type, String agentKey, Instant now) {
+  public void saveSystemEvent(
+      String type, String agentKey, Map<String, Object> payload, Instant now) {
     jdbc.sql(
             """
             INSERT INTO events (event_id, schema_version, occurred_at, received_at, source,
-                                agent_key, type)
-            VALUES (:eventId, 1, :now, :now, 'system', :agentKey, :type)
+                                agent_key, type, payload)
+            VALUES (:eventId, 1, :now, :now, 'system', :agentKey, :type, :payload::jsonb)
             """)
         .param("eventId", UUID.randomUUID())
         .param("now", now.atOffset(ZoneOffset.UTC))
         .param("agentKey", agentKey)
         .param("type", type)
+        .param("payload", json.writeValueAsString(payload))
         .update();
   }
 }

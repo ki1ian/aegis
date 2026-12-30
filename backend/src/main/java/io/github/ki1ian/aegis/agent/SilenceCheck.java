@@ -4,6 +4,7 @@ import io.github.ki1ian.aegis.event.EventStore;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +42,7 @@ public class SilenceCheck {
           StatusRules.afterSilence(agent.state(), agent.lastEventType(), quiet, limits);
       if (state != agent.state()) {
         agents.save(agent.movedTo(state, now));
-        events.saveSystemEvent(systemEventFor(state), agent.key(), now);
+        events.saveSystemEvent(systemEventFor(state), agent.key(), Map.of(), now);
       }
     }
   }

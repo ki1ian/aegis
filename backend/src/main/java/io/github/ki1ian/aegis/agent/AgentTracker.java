@@ -1,6 +1,7 @@
 package io.github.ki1ian.aegis.agent;
 
 import io.github.ki1ian.aegis.event.EventRequest;
+import io.github.ki1ian.aegis.event.EventStore;
 import io.github.ki1ian.aegis.event.EventType;
 import java.time.Instant;
 import java.util.Map;
@@ -11,9 +12,11 @@ import org.springframework.stereotype.Service;
 public class AgentTracker {
 
   private final AgentStore agents;
+  private final EventStore events;
 
-  AgentTracker(AgentStore agents) {
+  AgentTracker(AgentStore agents, EventStore events) {
     this.agents = agents;
+    this.events = events;
   }
 
   /** Updates the agent the event is about, creating it if this is its first event. */
@@ -25,6 +28,9 @@ public class AgentTracker {
             ? firstSeen(event, type, payload, receivedAt)
             : updated(before, event, type, payload, receivedAt);
     agents.save(after);
+    if (after.isClosed()) {
+      closeSubAgents(after.key(), receivedAt);
+    }
 
     // A parent can be silent for a long time while its sub-agents do the work. After it was closed,
     // though, only its own events can bring it back.
@@ -34,6 +40,19 @@ public class AgentTracker {
           .find(parentKey)
           .filter(parent -> !parent.isClosed())
           .ifPresent(parent -> agents.save(stillAlive(parent, receivedAt)));
+    }
+  }
+
+  /**
+   * Sub-agents end together with the agent they work for, and nobody reports it. If one goes on
+   * after all, its next event brings it back.
+   */
+  private void closeSubAgents(String parentKey, Instant now) {
+    for (Agent subAgent : agents.findSubAgentsNotOffline(parentKey)) {
+      agents.save(subAgent.movedTo(AgentState.OFFLINE, now));
+      events.saveSystemEvent(
+          "system.offline", subAgent.key(), Map.of("reason", "parent_stopped"), now);
+      closeSubAgents(subAgent.key(), now);
     }
   }
 

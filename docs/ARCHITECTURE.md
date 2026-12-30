@@ -69,6 +69,13 @@ The next event brings the agent straight back. The limits can be changed in `.en
 is also written to the event log, as `system.signal_lost` or `system.offline`, so an agent's
 history shows when it went quiet.
 
+## When a session ends
+
+Sub-agents end together with the agent they work for, but often nobody reports it. So an
+`agent.stopped` also takes the agent's sub-agents offline, and theirs. Each gets a `system.offline`
+with the reason `parent_stopped` in the event log. A sub-agent that is still running after all comes
+back with its next event.
+
 ## Reading agents and events
 
 | Request                            | Answer                                                 |
