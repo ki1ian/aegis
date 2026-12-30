@@ -137,7 +137,7 @@ the bar, `L` for the event log, `M` for the large map, `T` for the next theme, t
 select an agent, `Enter` to inspect it and `Esc` to go back. The letters can be turned off with a
 command in the bar.
 
-The event log finds everything that was ever received, by text (an agent, a squad, a tool, a reason or
+The event log finds everything that was received in the last 30 days, by text (an agent, a squad, a tool, a reason or
 “error”), by kind and by time.
 
 ## Continuous integration
