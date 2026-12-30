@@ -25,6 +25,16 @@ A crashed agent just goes silent, as it would in real life. The server marks it 
 The made-up agents have keys that begin with `simulator:`, and every run uses the same ones.
 After you stop the simulator, the server sees them go silent too.
 
-## Planned
+## Forwarder
 
-A small forwarder script that sends hook events from agent tools to the server.
+Connects Claude Code to Aegis. [docs/CONNECT.md](../docs/CONNECT.md) is the guide for users.
+
+| File                        | Job                                                            |
+| --------------------------- | -------------------------------------------------------------- |
+| `forwarder/setup.mjs`       | Connects and disconnects, and checks the server and the key    |
+| `forwarder/settings.mjs`    | Adds Aegis to Claude Code's settings, and takes it out         |
+| `forwarder/forward.mjs`     | Started by Claude Code for each message. Sends one event       |
+| `forwarder/claude-code.mjs` | Knows what each message means, and which details may be passed |
+
+Everything that is specific to Claude Code's messages is in `claude-code.mjs`, so a change there
+touches one place.

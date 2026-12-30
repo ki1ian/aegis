@@ -6,7 +6,8 @@ Aegis is a small event pipeline. Data flows one way:
 agent tools -> adapters -> ingestion API -> PostgreSQL -> live stream -> browser UI
 ```
 
-- **Adapters** translate each tool's hook data into one common event format.
+- **Adapters** translate each tool's hook data into one common event format. They run beside the
+  tool, so prompts and file contents never reach the server ([CONNECT.md](CONNECT.md)).
 - **Ingestion API** (Spring Boot) validates and stores events.
 - **State engine** works out each agent's current status from its events.
 - **PostgreSQL** keeps an append-only event log and a table of current states.
