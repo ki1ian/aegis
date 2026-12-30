@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { parseArgs, parseEnv } from 'node:util'
+import { parseArgs } from 'node:util'
+import { readServer } from '../server.mjs'
 import { createFleet, FLEETS, live } from './agents.mjs'
 
 const HELP = `Plays a fleet of made-up agents, so there is something to see without real ones.
@@ -143,19 +143,12 @@ function readOptions() {
   return { fleetName, agents, speed, seed }
 }
 
-/** Real environment variables win over .env, as they do for the server. */
 function readSettings() {
-  const file = new URL('../../.env', import.meta.url)
-  const settings = {
-    ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}),
-    ...process.env,
+  try {
+    return readServer()
+  } catch (error) {
+    fail(error.message)
   }
-  if (!settings.API_KEY) {
-    fail('There is no API_KEY. Copy .env.example to .env and fill it in.')
-  }
-  const server =
-    settings.AEGIS_URL ?? `http://localhost:${settings.SERVER_PORT || 8080}`
-  return { url: `${server}/api/v1/events`, apiKey: settings.API_KEY }
 }
 
 function fail(message) {

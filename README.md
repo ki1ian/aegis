@@ -7,8 +7,8 @@ Aegis collects small status events from coding agents such as Claude Code and Co
 shows every agent on one live screen. It only observes: it never runs, steers or
 approves agents, and it stores metadata only, never prompts or file contents.
 
-> **Status:** early development. The project skeleton builds and tests, but there is
-> no working dashboard yet.
+> **Status:** in development. The dashboard works, with Claude Code and with simulated agents. For now
+> it has to be started from source.
 
 ## Repository layout
 
@@ -29,7 +29,9 @@ These steps work the same on macOS, Windows and Linux.
 - [Java 25](https://adoptium.net/) (a JDK, for example Eclipse Temurin)
 - [Node.js 26](https://nodejs.org/) (includes npm)
 - [Docker Desktop](https://docs.docker.com/get-started/get-docker/) (or Docker Engine on
-  Linux), for the database and the database tests
+  Linux), for the database and the database tests. On Windows it needs
+  [WSL 2](https://learn.microsoft.com/windows/wsl/install), and virtualization turned on in the
+  computer's BIOS or UEFI settings
 - Git
 
 Maven does not need to be installed: the backend ships with the Maven Wrapper
@@ -39,7 +41,8 @@ Maven does not need to be installed: the backend ships with the Maven Wrapper
 
 Copy `.env.example` to `.env` and fill in the two empty values: any password for
 `DB_PASSWORD`, and any random text of 16 characters or more for `API_KEY`. `.env` is ignored
-by git and must never be committed.
+by git and must never be committed. Use only letters and digits: some symbols have a special meaning
+in this file.
 
 ### Database
 
@@ -84,10 +87,22 @@ try them, including sending events.
 ### Simulator
 
 With the server running, this plays a small fleet of made-up agents. [tools/](tools/README.md)
-describes the larger and the troubled fleet.
+tells more about it.
 
 ```bash
-node tools/simulator/simulator.mjs
+node tools/simulator/simulator.mjs          # 8 agents with an ordinary day
+node tools/simulator/simulator.mjs large    # 1000 agents
+node tools/simulator/simulator.mjs trouble  # 12 agents that fail, ask and crash a lot
+```
+
+### Real agents
+
+With the server running, this connects Claude Code. Sessions that you start afterwards show up on the
+dashboard. [docs/CONNECT.md](docs/CONNECT.md) explains what it changes, what is sent, and how to undo
+it.
+
+```bash
+node tools/forwarder/setup.mjs
 ```
 
 ### Frontend
@@ -102,6 +117,8 @@ npm run lint           # lint
 npm run format         # format with Prettier
 npm run generate:api   # after a change to docs/openapi.yaml: update the types
 ```
+
+In PowerShell on Windows, type `npm.cmd` if it refuses to run `npm`.
 
 Open <http://localhost:5173> while the server and the simulator are running, to see the agents
 change. The development server passes requests for `/api` on to the backend.
