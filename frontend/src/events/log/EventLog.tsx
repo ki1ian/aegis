@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
 } from 'react'
+import { nameOf } from '../../agents/names.ts'
 import { selectAgent, useSelection } from '../../agents/selection.ts'
 import { useArrowKeys } from '../../layout/useArrowKeys.ts'
 import { goToPanel } from '../../layout/visit.ts'
@@ -185,7 +186,7 @@ function Results({ search, inspect }: ResultsProps) {
             <EventLine
               key={event.id}
               event={event}
-              name={agents[event.agent_key]?.name ?? event.agent_key}
+              name={nameOf(event.agent_key, agents)}
               isSelected={event.agent_key === selected}
               isTabStop={String(event.id) === tabStop}
               withDate

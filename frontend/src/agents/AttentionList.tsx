@@ -7,6 +7,7 @@ import { useNow } from '../time/now.ts'
 import lineStyles from './AgentLine.module.css'
 import { attentionList, attentionReason } from './attention.ts'
 import styles from './AttentionList.module.css'
+import { fullName, keepNumbers } from './names.ts'
 import { inspectAgent, selectAgent, useSelection } from './selection.ts'
 import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
@@ -38,6 +39,7 @@ export function AttentionList() {
         <Line
           key={agent.key}
           agent={agent}
+          name={fullName(agent, agentsByKey)}
           since={timeSince(agent.state_since, now)}
           isSelected={agent.key === selected}
           isTabStop={agent.key === tabStop}
@@ -49,6 +51,7 @@ export function AttentionList() {
 
 interface LineProps {
   agent: Agent
+  name: string
   since: string
   isSelected: boolean
   isTabStop: boolean
@@ -56,7 +59,7 @@ interface LineProps {
 
 /** Drawn again only when something in it changes, because after an outage the list can be long. */
 const Line = memo(function Line(props: LineProps) {
-  const { agent, since, isSelected, isTabStop } = props
+  const { agent, name, since, isSelected, isTabStop } = props
 
   return (
     <li
@@ -70,10 +73,10 @@ const Line = memo(function Line(props: LineProps) {
       <button
         type="button"
         tabIndex={isTabStop ? 0 : -1}
-        className={lineStyles.name}
-        title={agent.name}
+        className={`${lineStyles.name} ${styles.name}`}
+        title={name}
       >
-        {agent.name}
+        {keepNumbers(name)}
       </button>
       <span className={styles.state}>
         <StateLabel state={agent.state} />

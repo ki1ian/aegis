@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { keepNumbers } from '../agents/names.ts'
 import { inspectAgent } from '../agents/selection.ts'
 import type { StoredEvent } from '../api/types.ts'
 import styles from './EventLine.module.css'
@@ -51,7 +52,7 @@ export const EventLine = memo(function EventLine(props: EventLineProps) {
         className={styles.name}
         title={name}
       >
-        {name}
+        {keepNumbers(name)}
       </button>
       <span className={styles.text}>{describeEvent(event)}</span>
     </li>

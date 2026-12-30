@@ -48,6 +48,9 @@ An event from a sub-agent also shows that the agent named in `agent.parent_key` 
 agent's own `agent.stopped` this no longer counts: it stays offline until it sends an event itself.
 Its sub-agents go offline together with it. One that is still running comes back with its next event.
 
+An agent without `agent.name` gets a name from the server: a sub-agent its role and a number, such as
+`Explore 2`, and any other agent the name of a bird.
+
 | Payload field | Rule                                                                    |
 | ------------- | ----------------------------------------------------------------------- |
 | `tool`        | Name of the tool, up to 100 characters                                  |
