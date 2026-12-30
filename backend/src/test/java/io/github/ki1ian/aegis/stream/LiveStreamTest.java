@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import io.github.ki1ian.aegis.TestDatabase;
+import io.github.ki1ian.aegis.agent.CleanUp;
 import io.github.ki1ian.aegis.event.EventRequest;
 import io.github.ki1ian.aegis.ingest.EventService;
 import java.io.BufferedReader;
@@ -40,6 +41,7 @@ class LiveStreamTest {
 
   @LocalServerPort private int port;
   @Autowired private EventService events;
+  @Autowired private CleanUp cleanUp;
   @Autowired private JdbcClient jdbc;
 
   @BeforeEach
@@ -90,6 +92,25 @@ class LiveStreamTest {
 
       assertThat(update.<String>read("$.agents[0].name")).isEqualTo("Reviewer");
       assertThat(update.<List<Object>>read("$.events")).isEmpty();
+    }
+  }
+
+  @Test
+  void sendsANewSnapshotAfterOldAgentsWereDeleted() throws Exception {
+    send("test:1", null, "agent.stopped");
+    send("test:2", null, "agent.started");
+    jdbc.sql("UPDATE events SET received_at = '2020-01-01' WHERE agent_key = 'test:1'").update();
+
+    try (Connection stream = new Connection()) {
+      stream.next();
+      cleanUp.run();
+      Message message = stream.next();
+
+      assertThat(message.name()).isEqualTo("snapshot");
+      assertThat(message.<List<String>>read("$.agents[*].key")).containsExactly("test:2");
+
+      send("test:2", null, "task.started");
+      assertThat(stream.next().name()).isEqualTo("update");
     }
   }
 

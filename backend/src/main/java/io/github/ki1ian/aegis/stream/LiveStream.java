@@ -2,6 +2,7 @@ package io.github.ki1ian.aegis.stream;
 
 import io.github.ki1ian.aegis.agent.AgentChanged;
 import io.github.ki1ian.aegis.agent.AgentDirectory;
+import io.github.ki1ian.aegis.agent.AgentsDeleted;
 import io.github.ki1ian.aegis.event.EventFilter;
 import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.StoredEvent;
@@ -41,6 +42,7 @@ class LiveStream {
   private final List<Viewer> viewers = new ArrayList<>();
   private long lastEventId;
 
+  private volatile boolean startOver;
   private volatile boolean stopping;
 
   LiveStream(AgentDirectory agents, EventHistory events, ObjectMapper json) {
@@ -63,6 +65,12 @@ class LiveStream {
     changedAgents.add(change.key());
   }
 
+  /** An update can only add and change agents. A new snapshot replaces them all. */
+  @TransactionalEventListener(fallbackExecution = true)
+  void remember(AgentsDeleted unused) {
+    startOver = true;
+  }
+
   /**
    * Sends everything that changed since the last run as one message. An agent that changed ten
    * times in between is sent once, so a flood of events does not become a flood of messages.
@@ -71,6 +79,11 @@ class LiveStream {
   void publish() {
     try {
       viewers.removeIf(viewer -> !viewer.isOpen());
+      if (startOver) {
+        startOver = false;
+        newViewers.addAll(viewers);
+        viewers.clear();
+      }
       Set<String> changed = takeChangedAgents();
       if (!viewers.isEmpty() && !changed.isEmpty()) {
         sendUpdate(changed);

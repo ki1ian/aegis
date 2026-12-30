@@ -15,7 +15,7 @@ agent tools -> adapters -> ingestion API -> PostgreSQL -> live stream -> browser
 - **UI** (React and TypeScript) draws the dashboard from the stream.
 
 Events are the source of truth. Each agent's state is derived from its events and can
-be rebuilt from them at any time, and the UI only displays it.
+be rebuilt from them, and the UI only displays it.
 
 ## Receiving events
 
@@ -81,6 +81,13 @@ A `tool.finished` is not something new. Some tools report the end of an action j
 the agent, so for an agent that has stopped it is only written to the log. An agent that is offline
 because it went silent does come back with it: its tool simply took very long.
 
+## When data gets old
+
+Every session is an agent of its own, so agents and events would pile up. `CleanUp` runs a minute after
+the server starts and then every 6 hours. It deletes events that are older than 30 days (`KEEP_EVENTS`
+in `.env`), and then the agents that are offline and have no events left, with the names people gave
+them. Everyone who watches the live stream gets a new snapshot afterwards.
+
 ## Reading agents and events
 
 | Request                            | Answer                                                 |
@@ -118,7 +125,8 @@ are done in a fraction of that.
 without a library). The server sends two kinds of messages through it, both with the same fields,
 `agents` and `events`:
 
-- `snapshot` comes first and holds every agent and the newest 100 events.
+- `snapshot` comes first, and again after old agents were deleted. It holds every agent and the
+  newest 100 events.
 - `update` follows whenever something changed, at most four times per second. It holds only the
   agents that changed, each complete, and the new events, at most the newest 100.
 
@@ -167,8 +175,9 @@ The running server shows the same reference as a web page at `/api/docs`.
 Three tables, created by the numbered migration files in
 `backend/src/main/resources/db/migration`. Flyway runs any new ones when the server starts.
 
-- `events` is the log. Rows are only added, never changed. Each event has an id chosen by its
-  sender, and the table accepts that id once, so a sender can safely retry.
+- `events` is the log. Rows are only added and, when they are old, deleted, but never
+  changed. Each event has an id chosen by its sender, and the table accepts that id once, so a sender
+  can safely retry.
 - `agents` holds one row per agent with its current state: active, idle, waiting, fault, lost
   signal or offline.
 - `agent_names` holds the names people chose. It is separate because a rename is not an event:

@@ -66,6 +66,15 @@ public class EventStore {
   }
 
   /**
+   * @return how many events were deleted
+   */
+  public int deleteBefore(Instant receivedAt) {
+    return jdbc.sql("DELETE FROM events WHERE received_at < ?")
+        .param(receivedAt.atOffset(ZoneOffset.UTC))
+        .update();
+  }
+
+  /**
    * Records something the server noticed itself, such as an agent going silent, so that it shows up
    * in the agent's history. Senders cannot use these types.
    */

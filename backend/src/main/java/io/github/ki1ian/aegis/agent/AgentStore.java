@@ -99,6 +99,32 @@ class AgentStore {
     publisher.publishEvent(new AgentSaved(agent.key(), agent.state(), agent.stateSince()));
   }
 
+  /**
+   * Deletes the agents that are offline and have no events left, with the names people gave them.
+   *
+   * @return how many agents were deleted
+   */
+  int deleteOfflineWithoutEvents() {
+    int deleted =
+        jdbc.sql(
+                """
+                DELETE FROM agents
+                WHERE state = 'offline'
+                  AND NOT EXISTS (SELECT 1 FROM events WHERE events.agent_key = agents.agent_key)
+                """)
+            .update();
+    if (deleted > 0) {
+      jdbc.sql(
+              """
+              DELETE FROM agent_names
+              WHERE NOT EXISTS (SELECT 1 FROM agents WHERE agents.agent_key = agent_names.agent_key)
+              """)
+          .update();
+      publisher.publishEvent(new AgentsDeleted());
+    }
+    return deleted;
+  }
+
   private static Agent toAgent(ResultSet row, int rowNumber) throws SQLException {
     return new Agent(
         row.getString("agent_key"),
