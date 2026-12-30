@@ -99,6 +99,11 @@ Linux.
 3. Give it something to do. The session appears on the dashboard with your **first prompt**, in a squad
    named after the folder you started Codex in.
 
+**With the editor extension:** it uses the same settings as Codex in the terminal, but it may skip new
+hooks without telling you. So do step 2 once in a terminal, signed in with the same account, and then
+restart the editor. `npx @openai/codex` starts Codex there without installing it. In PowerShell on
+Windows, type `npx.cmd`. If the extension is set to run in WSL, everything has to be set up inside WSL.
+
 To disconnect, run `node tools/forwarder/setup.mjs codex --remove`. Do this before you delete or move
 this repository. After moving it, run the setup again and trust the hooks again.
 
@@ -137,7 +142,8 @@ it takes longer, because Codex starts PowerShell for every hook.
 ### Known limits
 
 - Codex does not say how long a tool took or whether it worked, so the dashboard has no tool times and
-  no tool errors for it.
+  no tool errors for it. For a command that runs longer than about ten seconds, it does not report the
+  end at all.
 - After you close Codex or type `/clear`, the old session shows as idle for about a minute. Codex keeps
   it in the background that long. Work that is still going on continues there, and stays visible.
 - After a `/review`, the session shows as active until your next prompt.
