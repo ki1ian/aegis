@@ -19,10 +19,19 @@ public class AgentTracker {
     this.events = events;
   }
 
-  /** Updates the agent the event is about, creating it if this is its first event. */
+  /**
+   * Updates the agent the event is about, creating it if this is its first event. An agent that is
+   * first heard of when it ends is not created: there was nothing to see, and nothing will follow.
+   */
   public void apply(
       EventRequest event, EventType type, Map<String, Object> payload, Instant receivedAt) {
-    Agent before = agents.find(event.agent().key()).orElse(null);
+    String key = event.agent().key();
+    Agent before = agents.find(key).orElse(null);
+    if (before == null && type == EventType.AGENT_STOPPED) {
+      closeSubAgents(key, receivedAt);
+      keepAlive(event.agent().parentKey(), key, receivedAt);
+      return;
+    }
     Agent after;
     if (before == null) {
       after = firstSeen(event, type, payload, receivedAt);
@@ -35,17 +44,21 @@ public class AgentTracker {
     }
     agents.save(after);
     if (type == EventType.AGENT_STOPPED) {
-      closeSubAgents(after.key(), receivedAt);
+      closeSubAgents(key, receivedAt);
     }
+    keepAlive(after.parentKey(), key, receivedAt);
+  }
 
-    // A parent can be silent for a long time while its sub-agents do the work. After it was closed,
-    // though, only its own events can bring it back.
-    String parentKey = after.parentKey();
-    if (parentKey != null && !parentKey.equals(after.key())) {
+  /**
+   * A parent can be silent for a long time while its sub-agents do the work. After it was closed,
+   * though, only its own events can bring it back.
+   */
+  private void keepAlive(String parentKey, String subAgentKey, Instant now) {
+    if (parentKey != null && !parentKey.equals(subAgentKey)) {
       agents
           .find(parentKey)
           .filter(parent -> !parent.isClosed())
-          .ifPresent(parent -> agents.save(stillAlive(parent, receivedAt)));
+          .ifPresent(parent -> agents.save(stillAlive(parent, now)));
     }
   }
 

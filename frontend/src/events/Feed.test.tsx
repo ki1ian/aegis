@@ -60,6 +60,12 @@ describe('Feed', () => {
     expect(lines()).toEqual([['A', 'Task started']])
   })
 
+  it('leaves out the end of an agent that never showed up', () => {
+    show(event(2, { agent_key: 'c', type: 'agent.stopped' }), event(1))
+    receive(event(3, { agent_key: 'c', type: 'agent.stopped' }))
+    expect(lines()).toEqual([['A', 'Task started']])
+  })
+
   it('uses the new name of a renamed agent, also for older events', () => {
     show(event(1))
     act(() =>

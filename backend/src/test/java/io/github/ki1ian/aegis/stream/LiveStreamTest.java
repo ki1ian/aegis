@@ -97,6 +97,7 @@ class LiveStreamTest {
 
   @Test
   void sendsANewSnapshotAfterOldAgentsWereDeleted() throws Exception {
+    send("test:1", null, "agent.started");
     send("test:1", null, "agent.stopped");
     send("test:2", null, "agent.started");
     jdbc.sql("UPDATE events SET received_at = '2020-01-01' WHERE agent_key = 'test:1'").update();

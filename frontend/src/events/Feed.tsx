@@ -7,9 +7,6 @@ import { useLive } from '../live/store.ts'
 import { EventLine } from './EventLine.tsx'
 import styles from './Feed.module.css'
 
-/** A sign of life says nothing new. The status board shows when an agent was last heard. */
-const isNews = (event: StoredEvent) => event.type !== 'agent.heartbeat'
-
 /** What happened last, newest first. It stands still while someone reads further down. */
 export function Feed() {
   const live = useLive((state) => state.events)
@@ -18,6 +15,11 @@ export function Feed() {
   const selected = useSelection((selection) => selection.selected)
   const scroller = useRef<HTMLDivElement>(null)
   const [held, setHeld] = useState<StoredEvent[] | null>(null)
+
+  // A sign of life says nothing new: the status board shows when an agent was last heard. And a session
+  // that ended before it did anything has an event, but is no agent on the board.
+  const isNews = ({ type, agent_key }: StoredEvent) =>
+    type !== 'agent.heartbeat' && agents[agent_key] !== undefined
 
   const events = (held ?? live).filter(isNews)
   const newest = held?.[0]?.id ?? 0
