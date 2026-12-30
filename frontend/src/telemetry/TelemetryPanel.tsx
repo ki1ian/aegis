@@ -34,8 +34,10 @@ export function TelemetryPanel() {
       </dl>
       <RateChart minutes={fleet.events_by_minute} />
       <dl className={styles.readouts}>
-        <div title="The typical (median) time: half of the tools were faster, half were slower.">
-          <dt>Tool time, {window_minutes} min</dt>
+        <div
+          title={`The median of the last ${window_minutes} minutes: half of the tools were faster, half were slower.`}
+        >
+          <dt>Typical tool time</dt>
           <dd>{describeToolTime(fleet.tool_time_ms)}</dd>
         </div>
         <div>

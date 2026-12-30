@@ -6,6 +6,8 @@ it.each([
   ['task.completed', {}, 'Task completed'],
   ['task.failed', {}, 'Task failed'],
   ['task.failed', { reason: 'rate_limit' }, 'Task failed: rate limit'],
+  ['task.interrupted', { reason: 'stop' }, 'Task interrupted'],
+  ['task.interrupted', { reason: 'permission_denied' }, 'Permission refused'],
   ['tool.started', { tool: 'Bash' }, 'Bash started'],
   ['tool.started', {}, 'Tool started'],
   [

@@ -57,6 +57,9 @@ does something new. A `tool.finished` that arrives after the end does not bring 
 | `kind`        | `approval` or `question`                                                |
 | `reason`      | A short code without spaces, such as `rate_limit`, up to 100 characters |
 
+A `task.interrupted` with the reason `permission_denied` is shown as a refused permission instead of an
+interruption.
+
 ## Privacy
 
 Only the fields above are stored. Anything else in the request is dropped, so a prompt, a
