@@ -120,7 +120,7 @@ its own `config.toml` that you trust the hooks.
 | You send the first prompt, or resume and ask | `agent.started`, `task.started`  | active            |
 | You send another prompt                      | `task.started`                   | active            |
 | A tool starts                                | `tool.started`                   | active            |
-| A tool ends                                  | `tool.finished`                  | active            |
+| A tool ends                                  | `tool.finished`, without a time  | active            |
 | It asks for permission, or asks you a choice | `input.required`                 | waiting           |
 | It finishes its answer                       | `task.completed`                 | idle              |
 | You interrupt it, or refuse a permission     | `task.interrupted`               | idle              |
@@ -136,19 +136,20 @@ forwarder.
 
 Codex works as usual and shows no error. What happens in the meantime is not sent later. Codex waits
 for the forwarder at most steps, about a tenth of a second on a Linux test machine and at most half a
-second longer when the server does not answer. On Windows
-it takes longer, because Codex starts PowerShell for every hook.
+second longer when the server does not answer. On Windows it takes longer, because Codex starts
+PowerShell for every hook.
 
 ### Known limits
 
-- Codex does not say how long a tool took or whether it worked, so the dashboard has no tool times and
-  no tool errors for it. For a command that runs longer than about ten seconds, it does not report the
-  end at all.
+- Codex does not say whether a tool worked, so the dashboard counts no tool errors for it.
+- Codex does not say how long a tool took either. Aegis measures it, which comes out slightly too long,
+  because the forwarder runs in between. A tool has no time when it needed your permission, or when the
+  same tool ran twice side by side.
+- For a command that runs longer than about ten seconds, Codex does not report the end. It has no time.
 - After you close Codex or type `/clear`, the old session shows as idle for about a minute. Codex keeps
   it in the background that long. Work that is still going on continues there, and stays visible.
 - After a `/review`, the session shows as active until your next prompt.
 - When the connection to the model drops, the agent shows a fault while Codex tries again.
-- A Codex that you open and close without a prompt appears as an agent that is offline.
 - Codex in the cloud cannot reach a server on your computer.
 
 ### What has been tried
