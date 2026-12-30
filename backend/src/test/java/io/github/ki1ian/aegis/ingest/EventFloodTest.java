@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.ki1ian.aegis.agent.AgentTracker;
+import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.EventStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,6 +46,7 @@ class EventFloodTest {
 
   @Autowired private MockMvc mvc;
   @MockitoBean private EventStore store;
+  @MockitoBean private EventHistory history;
   @MockitoBean private AgentTracker agents;
 
   @Test
