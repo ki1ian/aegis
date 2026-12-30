@@ -23,12 +23,18 @@ public class AgentTracker {
   public void apply(
       EventRequest event, EventType type, Map<String, Object> payload, Instant receivedAt) {
     Agent before = agents.find(event.agent().key()).orElse(null);
-    Agent after =
-        before == null
-            ? firstSeen(event, type, payload, receivedAt)
-            : updated(before, event, type, payload, receivedAt);
+    Agent after;
+    if (before == null) {
+      after = firstSeen(event, type, payload, receivedAt);
+    } else if (before.isClosed() && type == EventType.TOOL_FINISHED) {
+      // The end of a tool can be reported just after the end of its agent. It belongs to what the
+      // agent did before, so only something new brings the agent back.
+      after = before.heard(receivedAt);
+    } else {
+      after = updated(before, event, type, payload, receivedAt);
+    }
     agents.save(after);
-    if (after.isClosed()) {
+    if (type == EventType.AGENT_STOPPED) {
       closeSubAgents(after.key(), receivedAt);
     }
 
@@ -45,11 +51,11 @@ public class AgentTracker {
 
   /**
    * Sub-agents end together with the agent they work for, and nobody reports it. If one goes on
-   * after all, its next event brings it back.
+   * after all, the next thing it does brings it back.
    */
   private void closeSubAgents(String parentKey, Instant now) {
     for (Agent subAgent : agents.findSubAgentsNotOffline(parentKey)) {
-      agents.save(subAgent.movedTo(AgentState.OFFLINE, now));
+      agents.save(subAgent.closed(now));
       events.saveSystemEvent(
           "system.offline", subAgent.key(), Map.of("reason", "parent_stopped"), now);
       closeSubAgents(subAgent.key(), now);

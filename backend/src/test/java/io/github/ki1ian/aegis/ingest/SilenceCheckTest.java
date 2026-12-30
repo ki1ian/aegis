@@ -79,6 +79,18 @@ class SilenceCheckTest {
   }
 
   @Test
+  void anAgentThatOnlyWentSilentComesBackWhenItsToolFinishes() {
+    send("test:1", null, "tool.started");
+    checkAt("10:15:00");
+    checkAt("12:00:00");
+    assertThat(state("test:1")).isEqualTo("offline");
+
+    send("test:1", null, "tool.finished");
+
+    assertThat(state("test:1")).isEqualTo("active");
+  }
+
+  @Test
   void aRunningToolGetsMoreTime() {
     send("test:1", null, "tool.started");
 
