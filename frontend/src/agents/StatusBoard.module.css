@@ -39,6 +39,7 @@
 }
 
 .squad,
+.fold,
 .agent {
   position: absolute;
   left: 0;
@@ -73,9 +74,30 @@
   color: var(--waiting);
 }
 
+.fold {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.arrow {
+  display: inline-block;
+  width: 1.25rem;
+}
+
+.fold,
 .agent {
   /* Keeps the headings and one more line in sight when the arrow keys move the selection */
   scroll-margin: calc(2.25rem + var(--line-height)) 0 var(--line-height);
+}
+
+.fold .callsign {
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .callsign {

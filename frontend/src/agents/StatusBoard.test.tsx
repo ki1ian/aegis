@@ -157,6 +157,65 @@ describe('StatusBoard', () => {
     expect(document.activeElement!.textContent).toBe('A999')
   })
 
+  it('folds finished sub-agents away and unfolds them with a click', () => {
+    const finished = {
+      state: 'offline',
+      state_since: '2026-12-28T09:30:00Z',
+      last_event_type: 'agent.stopped',
+      parent_key: 'a',
+    } as const
+    show(agent('a'), agent('b', finished), agent('c', finished))
+    const fold = () =>
+      screen.getByRole('button', { name: '2 finished, worked for A' })
+    expect(names()).toEqual(['A', '▸2 finished'])
+    expect(fold().getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(fold())
+    expect(names()).toEqual(['A', '▾2 finished', 'B', 'C'])
+    expect(fold().getAttribute('aria-expanded')).toBe('true')
+    expect(selected()).toBeNull()
+
+    fireEvent.click(fold())
+    expect(names()).toEqual(['A', '▸2 finished'])
+  })
+
+  it('folds a sub-agent away while the page is open', () => {
+    show(
+      agent('a'),
+      agent('b', {
+        state: 'offline',
+        state_since: '2026-12-28T10:02:00Z',
+        last_event_type: 'agent.stopped',
+        parent_key: 'a',
+      }),
+    )
+    act(() => vi.advanceTimersByTime(4 * 60_000))
+    expect(names()).toEqual(['A', 'B'])
+    act(() => vi.advanceTimersByTime(11_000))
+    expect(names()).toEqual(['A', '▸1 finished'])
+  })
+
+  it('reaches the folded agents with the keyboard', () => {
+    const closed = {
+      state: 'offline',
+      state_since: '2026-12-28T08:00:00Z',
+    } as const
+    show(agent('a'), agent('b', closed))
+    screen.getByRole('button', { name: 'A' }).focus()
+
+    expect(press('ArrowDown')).toBe('▸1 earlier session')
+    const fold = document.activeElement as HTMLElement
+    expect(fold.tabIndex).toBe(0)
+    // Enter on a button is a click.
+    fireEvent.click(fold)
+    expect(document.activeElement!.textContent).toBe('▾1 earlier session')
+    expect(press('ArrowDown')).toBe('B')
+    expect(selected()).toBe('b')
+    expect(press('ArrowUp')).toBe('▾1 earlier session')
+    expect(press('ArrowUp')).toBe('A')
+    expect(selected()).toBe('a')
+  })
+
   it('scrolls to an agent that was selected in another panel', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(9000)
     show(...Array.from({ length: 1000 }, (_, i) => agent(`a${i}`)))
