@@ -126,11 +126,15 @@ change. The development server passes requests for `/api` on to the backend.
 There are three themes: Command (light panels and a dark map on a dark page), Dark and Light. Their
 colors are in `frontend/src/theme/themes.css`, and components use only the names defined there.
 
+The status board lists every agent by squad, with sub-agents below the agent they work for. Agents that
+ended a while ago are folded into one line, which a click opens: finished sub-agents after 5 minutes,
+and sessions after an hour, at the end of the board.
+
 The network map draws the fleet like a galaxy. Far out, each squad is a glowing cluster that shows how
 many of its agents need you. Closer, there are the agents, with a line from each sub-agent to the
 agent it works for. Click a squad, scroll or pinch to zoom, and drag to move. *Open large* gives
 the map a page of its own. An agent leaves the map after an hour offline; the status board still has
-it.
+it, among the earlier sessions.
 
 The bar at the lower edge finds agents and commands. These keys work anywhere on the page: `/` for
 the bar, `L` for the event log, `M` for the large map, `T` for the next theme, the arrow keys to

@@ -1,7 +1,5 @@
+import { isOfflineFor, SESSION_FOLDS_AFTER } from '../agents/offline.ts'
 import type { Agent } from '../api/types.ts'
-
-/** How long an agent stays on the map after it went offline. */
-const STAYS_MS = 60 * 60_000
 
 /**
  * The agents that the map draws. Closed sessions pile up, so an agent leaves the map after an hour
@@ -14,9 +12,7 @@ export function drawnAgents(
 ): Agent[] {
   const drawn = new Set<string>()
   for (const agent of Object.values(agents)) {
-    const isGone =
-      agent.state === 'offline' &&
-      now - Date.parse(agent.state_since) > STAYS_MS
+    const isGone = isOfflineFor(agent, SESSION_FOLDS_AFTER, now)
     if (isGone && agent.key !== selected) continue
 
     let next: Agent | undefined = agent
