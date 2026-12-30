@@ -75,7 +75,11 @@ history shows when it went quiet.
 Sub-agents end together with the agent they work for, but often nobody reports it. So an
 `agent.stopped` also takes the agent's sub-agents offline, and theirs. Each gets a `system.offline`
 with the reason `parent_stopped` in the event log. A sub-agent that is still running after all comes
-back with its next event.
+back when it does something new.
+
+A `tool.finished` is not something new. Some tools report the end of an action just after the end of
+the agent, so for an agent that has stopped it is only written to the log. An agent that is offline
+because it went silent does come back with it: its tool simply took very long.
 
 ## Reading agents and events
 

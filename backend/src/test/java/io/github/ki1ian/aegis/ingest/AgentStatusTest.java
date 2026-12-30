@@ -152,6 +152,50 @@ class AgentStatusTest {
   }
 
   @Test
+  void aToolThatFinishesLateDoesNotReopenAnAgentThatStopped() {
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "tool.started");
+    send("test:1:a", "agent.stopped");
+
+    at("21:00:01");
+    send("test:1:a", "tool.finished", Map.of("tool", "Report", "outcome", "ok"));
+
+    assertState("test:1:a", "offline", "21:00:00");
+    assertThat(time("test:1:a", "last_event_at")).isEqualTo(clock.instant());
+    // A second late one meets the same rule.
+    send("test:1:a", "tool.finished");
+    assertState("test:1:a", "offline", "21:00:00");
+
+    at("21:01:00");
+    send("test:1:a", "tool.started");
+    assertState("test:1:a", "active", "21:01:00");
+  }
+
+  @Test
+  void aToolThatFinishesLateDoesNotReopenASubAgentThatEndedWithItsSession() {
+    send("test:1", "agent.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "tool.started");
+    send("test:1", "agent.stopped");
+
+    at("21:00:01");
+    send("test:1:a", "tool.finished");
+
+    assertState("test:1:a", "offline", "21:00:00");
+  }
+
+  @Test
+  void aToolThatFinishesLateDoesNotCloseSubAgentsAgain() {
+    send("test:1", "agent.started");
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
+    send("test:1", "agent.stopped");
+    send("test:1:a", "tool.started");
+
+    send("test:1", "tool.finished");
+
+    assertThat(column("test:1", "state")).isEqualTo("offline");
+    assertThat(column("test:1:a", "state")).isEqualTo("active");
+  }
+
+  @Test
   void aSubAgentThatStopsLeavesItsSessionAndTheOthersAlone() {
     send("test:1", "task.started");
     sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
