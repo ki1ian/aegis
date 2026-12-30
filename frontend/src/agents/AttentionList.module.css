@@ -19,6 +19,12 @@
   padding: 0.25rem 0.75rem;
 }
 
+/* The whole name of a sub-agent is long, and its end is what tells it apart. */
+.line .name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .reason {
   overflow-wrap: anywhere;
 }

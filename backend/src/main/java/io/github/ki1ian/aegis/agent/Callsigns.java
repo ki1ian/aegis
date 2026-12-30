@@ -3,7 +3,7 @@ package io.github.ki1ian.aegis.agent;
 import java.util.List;
 import java.util.Set;
 
-/** Names for agents that do not bring their own. */
+/** Names for sessions that do not bring their own. */
 final class Callsigns {
 
   private static final List<String> WORDS =
@@ -62,16 +62,33 @@ final class Callsigns {
   private Callsigns() {}
 
   /**
-   * Picks a name that is not in {@code taken}. The choice starts from the agent's key instead of
-   * chance, so the same events lead to the same names. When every word is taken, a number is added.
+   * Picks a name that no agent on the board has. A name that nobody had yet comes first, then the
+   * one whose agent has been offline the longest, because a closed session can be resumed. When
+   * every word is on the board, a number is added.
+   *
+   * <p>The choice starts from the agent's key instead of chance, so the same events lead to the
+   * same names.
+   *
+   * @param inUse the names of agents that are not offline
+   * @param offline the names of the others, the longest offline first
    */
-  static String pick(String agentKey, Set<String> taken) {
+  static String pick(String agentKey, Set<String> inUse, List<String> offline) {
     int start = Math.floorMod(agentKey.hashCode(), WORDS.size());
-    for (int round = 1; ; round++) {
+    for (int i = 0; i < WORDS.size(); i++) {
+      String word = WORDS.get((start + i) % WORDS.size());
+      if (!inUse.contains(word) && !offline.contains(word)) {
+        return word;
+      }
+    }
+    for (String name : offline) {
+      if (WORDS.contains(name) && !inUse.contains(name)) {
+        return name;
+      }
+    }
+    for (int round = 2; ; round++) {
       for (int i = 0; i < WORDS.size(); i++) {
-        String word = WORDS.get((start + i) % WORDS.size());
-        String name = round == 1 ? word : word + "-" + round;
-        if (!taken.contains(name)) {
+        String name = WORDS.get((start + i) % WORDS.size()) + "-" + round;
+        if (!inUse.contains(name)) {
           return name;
         }
       }

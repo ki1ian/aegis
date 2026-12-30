@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { nameOf } from '../agents/names.ts'
 import { selectAgent, useSelection } from '../agents/selection.ts'
 import type { StoredEvent } from '../api/types.ts'
 import { useArrowKeys } from '../layout/useArrowKeys.ts'
@@ -60,7 +61,7 @@ export function Feed() {
           <EventLine
             key={event.id}
             event={event}
-            name={agents[event.agent_key]?.name ?? event.agent_key}
+            name={nameOf(event.agent_key, agents)}
             isSelected={event.agent_key === selected}
             isTabStop={String(event.id) === tabStop}
           />

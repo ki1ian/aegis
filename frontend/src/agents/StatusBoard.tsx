@@ -15,6 +15,7 @@ import { describeToolTime } from '../telemetry/words.ts'
 import { timeSince } from '../time/duration.ts'
 import { useNow } from '../time/now.ts'
 import lineStyles from './AgentLine.module.css'
+import { roleBeside } from './names.ts'
 import {
   boardRows,
   EARLIER_SESSIONS,
@@ -297,6 +298,7 @@ interface AgentLineProps {
 function AgentLine({ row, now, isTabStop }: AgentLineProps) {
   const { agent, parent, depth } = row
   const numbers = useNumbersOf(agent.key)
+  const role = roleBeside(agent)
 
   return (
     <>
@@ -315,7 +317,7 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
         >
           {agent.name}
         </button>
-        {agent.role && <span className={styles.detail}>{agent.role}</span>}
+        {role && <span className={styles.detail}>{role}</span>}
       </span>
       <span role="cell">
         <StateLabel state={agent.state} />

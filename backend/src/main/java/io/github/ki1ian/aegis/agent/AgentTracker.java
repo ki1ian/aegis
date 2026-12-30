@@ -68,7 +68,7 @@ public class AgentTracker {
     return new Agent(
         sent.key(),
         event.source(),
-        sent.name() != null ? sent.name() : Callsigns.pick(sent.key(), agents.namesInUse()),
+        sent.name() != null ? sent.name() : nameFor(sent),
         sent.squad(),
         sent.role(),
         sent.parentKey(),
@@ -78,6 +78,12 @@ public class AgentTracker {
         now,
         type,
         type == EventType.INPUT_REQUIRED ? toolIn(payload) : null);
+  }
+
+  private String nameFor(EventRequest.Agent agent) {
+    return agent.parentKey() != null
+        ? SubAgentNames.pick(agent.role(), agents.namesOfSubAgents(agent.parentKey()))
+        : Callsigns.pick(agent.key(), agents.namesInUse(), agents.namesOffline());
   }
 
   private static Agent updated(

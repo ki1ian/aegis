@@ -24,15 +24,14 @@
 
 .name {
   padding: 0;
-  overflow: hidden;
   background: none;
   border: 0;
   color: inherit;
   font: inherit;
   font-weight: 600;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* The whole name of a sub-agent is long, and its end is what tells it apart. */
+  overflow-wrap: anywhere;
   cursor: inherit;
 }
 

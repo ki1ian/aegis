@@ -46,10 +46,7 @@ class AgentStore {
         .list();
   }
 
-  /**
-   * Names on the board right now, own and chosen ones. Agents that are offline no longer hold on to
-   * theirs.
-   */
+  /** Names of agents that are not offline, own and chosen ones. */
   Set<String> namesInUse() {
     return jdbc.sql(
             """
@@ -58,6 +55,32 @@ class AgentStore {
             SELECT chosen.name FROM agent_names chosen JOIN agents USING (agent_key)
             WHERE state <> 'offline'
             """)
+        .query(String.class)
+        .set();
+  }
+
+  /** Names of agents that are offline, own and chosen ones, the longest offline first. */
+  List<String> namesOffline() {
+    return jdbc.sql(
+            """
+            SELECT name FROM (
+                SELECT name, state_since FROM agents WHERE state = 'offline'
+                UNION ALL
+                SELECT chosen.name, state_since
+                FROM agent_names chosen JOIN agents USING (agent_key)
+                WHERE state = 'offline'
+            ) AS names
+            GROUP BY name
+            ORDER BY max(state_since), name
+            """)
+        .query(String.class)
+        .list();
+  }
+
+  /** Own names of all sub-agents of this agent, also of those that are offline. */
+  Set<String> namesOfSubAgents(String parentKey) {
+    return jdbc.sql("SELECT name FROM agents WHERE parent_key = ?")
+        .param(parentKey)
         .query(String.class)
         .set();
   }

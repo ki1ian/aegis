@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -258,6 +259,41 @@ class AgentStatusTest {
 
     assertThat(name).isNotBlank();
     assertThat(column("test:1", "name")).isEqualTo(name);
+  }
+
+  @Test
+  void namesSubAgentsAfterTheirRole() {
+    send("test:1", "agent.started");
+    for (String key : new String[] {"test:1:a", "test:1:b"}) {
+      sendAs(new EventRequest.Agent(key, null, null, "Explore", "test:1"), "agent.started");
+      // The number is not used again, or two lines in the log would seem to be about one agent.
+      send(key, "agent.stopped");
+    }
+    sendAs(new EventRequest.Agent("test:2:a", null, null, "Explore", "test:2"), "agent.started");
+    sendAs(new EventRequest.Agent("test:1:c", "SCOUT", null, "Explore", "test:1"), "agent.started");
+
+    assertThat(column("test:1:a", "name")).isEqualTo("Explore 1");
+    assertThat(column("test:1:b", "name")).isEqualTo("Explore 2");
+    assertThat(column("test:2:a", "name")).isEqualTo("Explore 1");
+    assertThat(column("test:1:c", "name")).isEqualTo("SCOUT");
+  }
+
+  @Test
+  void aResumedSessionDoesNotShareItsNameWithANewerOne() {
+    send("test:1", "agent.started");
+    send("test:1", "agent.stopped");
+    // Both keys lead to the same place in the list of names.
+    String other =
+        IntStream.range(0, 1000)
+            .mapToObj(i -> "other:" + i)
+            .filter(key -> (key.hashCode() - "test:1".hashCode()) % 50 == 0)
+            .findFirst()
+            .orElseThrow();
+    send(other, "agent.started");
+
+    send("test:1", "agent.started");
+
+    assertThat(column(other, "name")).isNotEqualTo(column("test:1", "name"));
   }
 
   @Test

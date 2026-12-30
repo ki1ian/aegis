@@ -49,6 +49,9 @@ agent's own `agent.stopped` this no longer counts: it stays offline until it sen
 Its sub-agents go offline together with it. One that is still running comes back when it
 does something new. A `tool.finished` that arrives after the end does not bring an agent back.
 
+An agent without `agent.name` gets a name from the server: a sub-agent its role and a number, such as
+`Explore 2`, and any other agent the name of a bird.
+
 | Payload field | Rule                                                                    |
 | ------------- | ----------------------------------------------------------------------- |
 | `tool`        | Name of the tool, up to 100 characters                                  |

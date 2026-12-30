@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
+import { fullName } from '../agents/names.ts'
 import { selectAgent } from '../agents/selection.ts'
 import { StateLabel } from '../agents/StateLabel.tsx'
 import { openEventLog } from '../events/log/open.ts'
@@ -47,13 +48,13 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
   const id = useId()
   useImperativeHandle(ref, () => ({ focus: () => input.current!.focus() }), [])
 
-  const found = isOpen ? findAgents(Object.values(agents), typed) : []
+  const found = isOpen ? findAgents(agents, typed) : []
   const options: Option[] = [
     ...found.slice(0, MAX_AGENTS).map((agent) => ({
       id: `agent ${agent.key}`,
       content: (
         <>
-          <span className={styles.name}>{agent.name}</span>
+          <span className={styles.name}>{fullName(agent, agents)}</span>
           <span className={styles.squad}>{agent.squad}</span>
           <StateLabel state={agent.state} />
         </>
