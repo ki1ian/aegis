@@ -89,6 +89,7 @@ class CleanUpTest {
   @Test
   void aDeletedAgentThatReportsAgainIsNew() {
     at("2026-11-01T10:00:00Z");
+    send("test:1", "agent.started");
     send("test:1", "agent.stopped");
     at("2026-12-10T10:00:00Z");
     cleanUp.run();

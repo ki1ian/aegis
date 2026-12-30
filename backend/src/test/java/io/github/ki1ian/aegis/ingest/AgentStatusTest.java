@@ -8,6 +8,7 @@ import io.github.ki1ian.aegis.event.EventRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -130,7 +131,8 @@ class AgentStatusTest {
     send("test:1", "agent.started");
     sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "tool.started");
     sendAs(new EventRequest.Agent("test:1:b", null, null, null, "test:1:a"), "input.required");
-    sendAs(new EventRequest.Agent("test:1:c", null, null, null, "test:1"), "agent.stopped");
+    sendAs(new EventRequest.Agent("test:1:c", null, null, null, "test:1"), "agent.started");
+    send("test:1:c", "agent.stopped");
     sendAs(new EventRequest.Agent("test:2:a", null, null, null, "test:2"), "task.started");
 
     at("21:01:00");
@@ -219,6 +221,33 @@ class AgentStatusTest {
     at("21:02:00");
     sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
     assertThat(time("test:1", "last_event_at")).isEqualTo(clock.instant());
+  }
+
+  @Test
+  void anAgentThatIsFirstHeardOfWhenItEndsIsNotShown() {
+    send("test:1", "agent.stopped");
+
+    assertThat(agentKeys()).isEmpty();
+    // The log still tells that it was received.
+    assertThat(jdbc.sql("SELECT type FROM events").query(String.class).list())
+        .containsExactly("agent.stopped");
+
+    // It can still be opened again and do something.
+    send("test:1", "agent.started");
+    assertThat(agentKeys()).containsExactly("test:1");
+  }
+
+  @Test
+  void theEndOfAnUnknownAgentStillCountsForTheOthers() {
+    sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
+    send("test:1", "agent.stopped");
+    assertThat(column("test:1:a", "state")).isEqualTo("offline");
+
+    send("test:2", "task.started");
+    at("21:04:00");
+    sendAs(new EventRequest.Agent("test:2:a", null, null, null, "test:2"), "agent.stopped");
+    assertThat(time("test:2", "last_event_at")).isEqualTo(clock.instant());
+    assertThat(agentKeys()).containsExactly("test:1:a", "test:2");
   }
 
   @Test
@@ -341,6 +370,10 @@ class AgentStatusTest {
   private void assertState(String key, String state, String since) {
     assertThat(column(key, "state")).isEqualTo(state);
     assertThat(time(key, "state_since")).isEqualTo(onTheDay(since));
+  }
+
+  private List<String> agentKeys() {
+    return jdbc.sql("SELECT agent_key FROM agents ORDER BY agent_key").query(String.class).list();
   }
 
   private String column(String key, String column) {

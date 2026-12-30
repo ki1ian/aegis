@@ -42,8 +42,9 @@ means:
 
 Three details:
 
-- The first event creates the agent, whatever its type. There is no registration step, so a
-  tool that never reports a start still shows up.
+- The first event creates the agent. There is no registration step, so a tool that never reports a
+  start still shows up. Only an `agent.stopped` does not create one: some tools report the end of a
+  session in which nothing happened. It is written to the log and that is all.
 - An event from a sub-agent also counts as a heartbeat for its parent, which can be silent for
   a long time while its sub-agents work.
 - When an agent waits for approval of one tool and a different tool finishes, it keeps waiting.
