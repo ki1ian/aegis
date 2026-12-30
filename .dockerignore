@@ -1,0 +1,9 @@
+# Only the source code goes into the image. Above all, .env with its secrets stays out.
+*
+!backend
+!frontend
+**/.env
+**/.env.*
+backend/target
+frontend/node_modules
+frontend/dist

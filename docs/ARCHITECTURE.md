@@ -159,6 +159,15 @@ remembers in memory when each agent's state changed. After a restart it knows ho
 state has lasted, but not what came before, so for up to 15 minutes the load may describe a shorter
 time.
 
+## One container
+
+The `Dockerfile` in the root folder first builds the page, puts it into the server, and then keeps only
+what is needed to run. So one address serves both the page and the API, and no other web server is
+needed. `compose.yaml` adds PostgreSQL and makes both reachable from this computer only.
+
+Browsers keep scripts, styles and fonts for good, because a changed file gets a new name. They ask for
+`index.html` each time, so an update shows up at once.
+
 ## API reference
 
 [openapi.yaml](openapi.yaml) describes every request and answer in the OpenAPI format, which many
