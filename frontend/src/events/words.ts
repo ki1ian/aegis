@@ -41,6 +41,9 @@ export function describeEvent({ type, payload }: StoredEvent) {
   if (type === 'task.failed' && reason) {
     return `${words}: ${String(reason).replaceAll('_', ' ')}`
   }
+  if (type === 'system.offline' && reason === 'parent_stopped') {
+    return 'Ended with its session'
+  }
   return words
 }
 

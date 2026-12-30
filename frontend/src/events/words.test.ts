@@ -22,6 +22,8 @@ it.each([
   ['input.required', { kind: 'approval', tool: 'Bash' }, 'Wants to use Bash'],
   ['input.required', { kind: 'question' }, 'Needs an answer'],
   ['system.signal_lost', {}, 'Went silent'],
+  ['system.offline', {}, 'Silent for too long'],
+  ['system.offline', { reason: 'parent_stopped' }, 'Ended with its session'],
   ['agent.promoted', { reason: 'merit' }, 'agent.promoted'],
 ])('describes %s with %j as "%s"', (type, payload, expected) => {
   const words = describeEvent(event(1, { type, payload }))

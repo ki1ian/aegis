@@ -30,7 +30,7 @@ public record Agent(
     return state == AgentState.OFFLINE && lastEventType == EventType.AGENT_STOPPED;
   }
 
-  /** The same agent after silence, not an event, changed its state. */
+  /** The same agent after something other than its own event changed its state. */
   Agent movedTo(AgentState newState, Instant now) {
     return new Agent(
         key,
