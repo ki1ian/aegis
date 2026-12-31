@@ -9,12 +9,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** What the dashboard asks about agents. */
@@ -23,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 class AgentController {
 
   private final AgentDirectory agents;
+  private final AgentDeletion deletion;
 
-  AgentController(AgentDirectory agents) {
+  AgentController(AgentDirectory agents, AgentDeletion deletion) {
     this.agents = agents;
+    this.deletion = deletion;
   }
 
   @Operation(tags = "Agents", summary = "List all agents with their current state")
@@ -40,6 +44,21 @@ class AgentController {
   @GetMapping("/{key}")
   AgentView one(@PathVariable String key) {
     return agents.find(key).orElseThrow(UnknownAgentException::new);
+  }
+
+  @Operation(
+      tags = "Agents",
+      summary = "Delete an agent for good",
+      description =
+          "Also deletes its sub-agents, all their events and the names given to them. This cannot"
+              + " be undone. If the agent reports again later, it starts as a new one.")
+  @ApiResponse(responseCode = "204", description = "Deleted")
+  @ApiResponse(responseCode = "404", description = "There is no agent with this key")
+  @ApiResponse(responseCode = "409", description = "It or one of its sub-agents is not offline")
+  @DeleteMapping("/{key}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void delete(@PathVariable String key) {
+    deletion.delete(key);
   }
 
   @Operation(

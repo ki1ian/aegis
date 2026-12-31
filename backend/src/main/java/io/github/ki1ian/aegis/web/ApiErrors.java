@@ -1,5 +1,6 @@
 package io.github.ki1ian.aegis.web;
 
+import io.github.ki1ian.aegis.agent.AgentNotOfflineException;
 import io.github.ki1ian.aegis.agent.UnknownAgentException;
 import io.github.ki1ian.aegis.event.InvalidEventException;
 import java.util.List;
@@ -36,6 +37,11 @@ class ApiErrors extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   ProblemDetail unknownAgent(UnknownAgentException e) {
     return problem(HttpStatus.NOT_FOUND, "unknown_agent", e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail agentNotOffline(AgentNotOfflineException e) {
+    return problem(HttpStatus.CONFLICT, "agent_not_offline", e.getMessage());
   }
 
   @ExceptionHandler

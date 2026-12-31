@@ -116,6 +116,26 @@ class LiveStreamTest {
   }
 
   @Test
+  void sendsANewSnapshotAfterAnAgentWasDeletedByHand() throws Exception {
+    send("test:1", null, "agent.started");
+    send("test:1", null, "agent.stopped");
+    send("test:2", null, "agent.started");
+
+    try (Connection stream = new Connection();
+        HttpClient client = HttpClient.newHttpClient()) {
+      stream.next();
+      client.send(
+          HttpRequest.newBuilder(address("/api/v1/agents/test:1")).DELETE().build(),
+          BodyHandlers.discarding());
+      Message message = stream.next();
+
+      assertThat(message.name()).isEqualTo("snapshot");
+      assertThat(message.<List<String>>read("$.agents[*].key")).containsExactly("test:2");
+      assertThat(message.<List<String>>read("$.events[*].agent_key")).containsExactly("test:2");
+    }
+  }
+
+  @Test
   void everyEventArrivesOnceAndInOrder() throws Exception {
     try (Connection stream = new Connection()) {
       stream.next();

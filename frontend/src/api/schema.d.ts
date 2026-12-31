@@ -117,7 +117,11 @@ export interface paths {
     get: operations['one']
     put?: never
     post?: never
-    delete?: never
+    /**
+     * Delete an agent for good
+     * @description Also deletes its sub-agents, all their events and the names given to them. This cannot be undone. If the agent reports again later, it starts as a new one.
+     */
+    delete: operations['delete']
     options?: never
     head?: never
     patch?: never
@@ -591,6 +595,44 @@ export interface operations {
       }
       /** @description There is no agent with this key */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        key: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description There is no agent with this key */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description It or one of its sub-agents is not offline */
+      409: {
         headers: {
           [name: string]: unknown
         }

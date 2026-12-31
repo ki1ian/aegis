@@ -2,6 +2,7 @@ package io.github.ki1ian.aegis.event;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -72,6 +73,11 @@ public class EventStore {
     return jdbc.sql("DELETE FROM events WHERE received_at < ?")
         .param(receivedAt.atOffset(ZoneOffset.UTC))
         .update();
+  }
+
+  /** Deletes everything these agents ever reported. */
+  public void deleteOf(List<String> agentKeys) {
+    jdbc.sql("DELETE FROM events WHERE agent_key IN (:keys)").param("keys", agentKeys).update();
   }
 
   /**

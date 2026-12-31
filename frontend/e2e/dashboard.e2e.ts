@@ -58,6 +58,28 @@ test('a click on an agent shows its profile, where it can be renamed', async ({
   await expect(line(page, newName)).toBeVisible()
 })
 
+test('an agent that is over can be deleted for good', async ({
+  page,
+  request,
+}) => {
+  const agent = newAgent(request)
+  await agent.report('agent.started')
+  await line(page, agent.name).click()
+  const profile = page.getByRole('region', { name: 'Agent profile' })
+  await expect(profile).toContainText(agent.name)
+  await expect(profile.getByRole('button', { name: 'Delete' })).toBeHidden()
+
+  await agent.report('agent.stopped')
+  await profile.getByRole('button', { name: 'Delete' }).click()
+  await profile.getByRole('button', { name: 'Delete for good' }).click()
+  await expect(profile).toContainText('Select an agent')
+  await expect(line(page, agent.name)).toBeHidden()
+
+  await page.reload()
+  await expect(page.getByRole('status')).toHaveText('Live')
+  await expect(line(page, agent.name)).toBeHidden()
+})
+
 test('the page says when the server is gone, and catches up when it is back', async ({
   page,
   request,

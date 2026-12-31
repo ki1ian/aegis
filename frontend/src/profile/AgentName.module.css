@@ -37,6 +37,11 @@
   color: var(--panel);
 }
 
+.delete:not(:disabled) {
+  border-color: var(--fault);
+  color: var(--fault);
+}
+
 .form {
   display: grid;
   gap: 0.375rem;
@@ -58,7 +63,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.form .buttons {
   margin-top: 0.25rem;
+}
+
+.form .name {
+  color: var(--text);
+}
+
+.title .buttons {
+  flex: none;
 }
 
 .failed {
