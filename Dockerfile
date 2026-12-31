@@ -25,14 +25,15 @@ RUN java -Djarmode=tools -jar target/aegis-backend-*.jar extract --layers --dest
 
 # 3. What is needed to run it, and nothing else
 FROM eclipse-temurin:25-jre-alpine
-RUN adduser -S -H aegis
 WORKDIR /aegis
 # From what changes least to what changes most, so that an update only replaces the last part.
 COPY --from=server /layers/dependencies/ ./
 COPY --from=server /layers/spring-boot-loader/ ./
 COPY --from=server /layers/snapshot-dependencies/ ./
 COPY --from=server /layers/application/ ./
-USER aegis
+# A user without any rights. No command runs in this part, so that the image for one kind of processor
+# can be built on another.
+USER 10001:10001
 # Inside a container, "this machine only" would shut out everyone. compose.yaml limits who gets in.
 ENV SERVER_ADDRESS=0.0.0.0 SERVER_PORT=8080
 EXPOSE 8080
