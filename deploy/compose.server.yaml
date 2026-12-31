@@ -1,0 +1,12 @@
+# What is different on the demo's server at AWS. Used on top of compose.demo.yaml.
+services:
+  app:
+    # Built on GitHub. The server only downloads it.
+    build: !reset null
+    image: ${IMAGE:?deploy/server/start.sh sets it}
+    # Reachable from outside, but the network rules in deploy/aws only let CloudFront in.
+    ports: !override
+      - '80:8080'
+
+  db:
+    ports: !reset []

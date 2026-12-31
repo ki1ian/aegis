@@ -51,3 +51,9 @@ test-results/
 Thumbs.db
 ehthumbs.db
 desktop.ini
+
+# --- Terraform (deploy) ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

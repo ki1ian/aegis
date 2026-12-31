@@ -1,0 +1,156 @@
+# Prepares a new AWS account for the demo. Done once, by hand, by the owner of the account
+# (see deploy/README.md). After this, GitHub can put the demo up and take it down.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Aegis demo - lets GitHub deploy without a stored password
+
+Parameters:
+  # GitHub's own numbers for the owner and the repository are part of the name. Somebody who takes
+  # over an abandoned name does not get in with it.
+  Repository:
+    Type: String
+    Default: ki1ian@155609443/aegis@1504564294
+    Description: The repository that may deploy, as name@number/name@number
+
+Resources:
+  # AWS believes what GitHub says about its own workflows.
+  GitHub:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # What a workflow on the main branch may do. Each pass is valid for an hour.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: aegis-demo-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !Ref GitHub
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${Repository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ServerAndNetworkInThisRegion
+                Effect: Allow
+                Action: ec2:*
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: !Ref AWS::Region
+              - Sid: Website
+                Effect: Allow
+                Action: cloudfront:*
+                Resource: '*'
+              - Sid: LogInToTheImageStore
+                Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Sid: ImageStore
+                Effect: Allow
+                Action: ecr:*
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/aegis-demo
+              - Sid: FindUbuntu
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::parameter/aws/service/canonical/*
+              - Sid: OnlyThisKindOfOrder
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}::document/AWS-RunShellScript
+              - Sid: OnlyToTheServerOfTheDemo
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/*
+                Condition:
+                  StringEquals:
+                    ssm:resourceTag/project: aegis-demo
+              - Sid: SeeWhatBecameOfAnOrder
+                Effect: Allow
+                Action:
+                  - ssm:DescribeInstanceInformation
+                  - ssm:GetCommandInvocation
+                Resource: '*'
+              # It can give the server its role, but not make roles or change what they may do.
+              - Sid: GiveTheServerItsRole
+                Effect: Allow
+                Action:
+                  - iam:PassRole
+                  - iam:GetInstanceProfile
+                Resource:
+                  - !GetAtt ServerRole.Arn
+                  - !GetAtt ServerProfile.Arn
+              - Sid: Notes
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Notes.Arn
+              - Sid: NotesContent
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub ${Notes.Arn}/*
+
+  # What the server itself may do: take orders from this account, and download the image.
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: aegis-demo-server
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              Service: ec2.amazonaws.com
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: download-image
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/aegis-demo
+
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: aegis-demo-server
+      Roles: [!Ref ServerRole]
+
+  # Terraform's notes about what it has created. They contain no secrets.
+  Notes:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub aegis-demo-notes-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  Role:
+    Description: Goes into the GitHub secret AWS_DEPLOY_ROLE
+    Value: !GetAtt DeployRole.Arn
+  Region:
+    Description: Goes into the GitHub variable AWS_REGION
+    Value: !Ref AWS::Region

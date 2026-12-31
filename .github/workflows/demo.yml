@@ -1,0 +1,94 @@
+# Puts the public demo up at AWS, updates it, or takes it down. Only started by hand, from the Actions
+# tab. deploy/README.md explains what has to be prepared first.
+name: Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to do with the demo
+        type: choice
+        options:
+          - put it up or update it
+          - take it down
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # to prove to AWS which repository and branch this is
+
+# Two at once would get in each other's way. Never stopped halfway.
+concurrency:
+  group: demo
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  TF_VAR_region: ${{ vars.AWS_REGION }}
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: 'false'
+
+jobs:
+  demo:
+    name: ${{ inputs.what }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check that the account is prepared
+        run: |
+          if [ -z "$ROLE" ] || [ -z "$AWS_REGION" ]; then
+            echo "::error::Set the secret AWS_DEPLOY_ROLE and the variable AWS_REGION. See deploy/README.md."
+            exit 1
+          fi
+        env:
+          ROLE: ${{ secrets.AWS_DEPLOY_ROLE }}
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Read what is there already
+        working-directory: deploy/aws
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          terraform init -backend-config="bucket=aegis-demo-notes-$account" -backend-config="region=$AWS_REGION"
+
+      - name: Take everything down
+        if: inputs.what == 'take it down'
+        working-directory: deploy/aws
+        run: terraform destroy -auto-approve
+
+      - name: Create or change the server, the network and the address
+        if: inputs.what != 'take it down'
+        id: aws
+        working-directory: deploy/aws
+        run: |
+          terraform apply -auto-approve
+          for name in server address image; do
+            echo "$name=$(terraform output -raw $name)" >>"$GITHUB_OUTPUT"
+          done
+      - uses: docker/setup-buildx-action@v4
+        if: inputs.what != 'take it down'
+      - name: Build the image and store it at AWS
+        if: inputs.what != 'take it down'
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${IMAGE%%/*}"
+          docker buildx build --platform linux/arm64 --provenance=false --tag "$IMAGE:$GITHUB_SHA" --push .
+        env:
+          IMAGE: ${{ steps.aws.outputs.image }}
+      - name: Start it on the server
+        if: inputs.what != 'take it down'
+        run: deploy/aws/start-version.sh "$SERVER" "$IMAGE:$GITHUB_SHA" "$ADDRESS"
+        env:
+          SERVER: ${{ steps.aws.outputs.server }}
+          IMAGE: ${{ steps.aws.outputs.image }}
+          ADDRESS: ${{ steps.aws.outputs.address }}
+      - name: Visit it
+        if: inputs.what != 'take it down'
+        run: deploy/visit.sh "https://$ADDRESS"
+        env:
+          ADDRESS: ${{ steps.aws.outputs.address }}
