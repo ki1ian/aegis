@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LiveMessage } from './api/types.ts'
 import App from './App.tsx'
+import { useDemo } from './demo/demo.ts'
 import { EMPTY, useLive } from './live/store.ts'
 import { PRODUCT_NAME } from './product.ts'
 import { agent } from './test/agent.ts'
@@ -45,6 +46,12 @@ class FakeEventSource extends EventTarget {
   }
 }
 
+/** Answers what the page asks for besides the live stream. */
+function serverThatIs(about: { demo: boolean }) {
+  return async (path: string) =>
+    Response.json(path === '/api/v1/about' ? about : telemetry())
+}
+
 function rows() {
   return screen
     .getAllByRole('row')
@@ -55,10 +62,11 @@ function rows() {
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('EventSource', FakeEventSource)
-  vi.stubGlobal('fetch', () => Promise.resolve(Response.json(telemetry())))
+  vi.stubGlobal('fetch', serverThatIs({ demo: false }))
   fakeWindow()
   FakeEventSource.opened = []
   useLive.setState(EMPTY, true)
+  useDemo.setState({ isDemo: false })
 })
 
 afterEach(() => {
@@ -75,6 +83,20 @@ describe('App', () => {
       PRODUCT_NAME,
     )
     expect(screen.getByRole('status').textContent).toMatch(/connecting/i)
+  })
+
+  it('says that the agents are made up, but only in a demo', async () => {
+    render(<App />)
+    FakeEventSource.current.send('snapshot', {})
+    await act(async () => {})
+    expect(screen.queryByText(/made up/)).toBeNull()
+
+    // The server comes back as a demo.
+    vi.stubGlobal('fetch', serverThatIs({ demo: true }))
+    FakeEventSource.current.fail(0)
+    FakeEventSource.current.send('snapshot', {})
+    await act(async () => {})
+    expect(screen.getByText(/made up/)).toBeTruthy()
   })
 
   it('says so when there are no agents yet', () => {

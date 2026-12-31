@@ -93,6 +93,19 @@ People can delete an agent earlier, but only when it and all its sub-agents are 
 with their events and names, and nobody can bring them back. An agent that is still there would return
 with its next event anyway, without its past.
 
+## Demo mode
+
+With `DEMO=true` the server can be shown to everyone. It refuses every request that would change
+something with `403` and the code `read_only`, and the page hides the buttons for it and says that the
+agents are made up. The page learns this from `GET /api/v1/about`.
+
+Events are the one exception, because the made-up agents need them. They take the key as always, and
+only the simulator that runs next to the server has it. `deploy/compose.demo.yaml` starts the two
+together.
+
+At most 200 pages can follow the live stream at once (`MAX_VIEWERS` in `.env`), with or without demo
+mode. The next one gets `503` and the code `too_many_viewers`, and keeps trying until there is room.
+
 ## Reading agents and events
 
 | Request                            | Answer                                                 |

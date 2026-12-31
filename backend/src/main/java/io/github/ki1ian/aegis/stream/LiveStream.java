@@ -7,11 +7,13 @@ import io.github.ki1ian.aegis.event.EventFilter;
 import io.github.ki1ian.aegis.event.EventHistory;
 import io.github.ki1ian.aegis.event.StoredEvent;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -34,9 +36,13 @@ class LiveStream {
   private final AgentDirectory agents;
   private final EventHistory events;
   private final ObjectMapper json;
+  private final int maxViewers;
 
   private final Set<String> changedAgents = ConcurrentHashMap.newKeySet();
   private final Queue<Viewer> newViewers = new ConcurrentLinkedQueue<>();
+
+  // Everyone who is connected, only to count them.
+  private final Set<Viewer> connected = new HashSet<>();
 
   // Only used by publish(), which never runs twice at once.
   private final List<Viewer> viewers = new ArrayList<>();
@@ -45,17 +51,37 @@ class LiveStream {
   private volatile boolean startOver;
   private volatile boolean stopping;
 
-  LiveStream(AgentDirectory agents, EventHistory events, ObjectMapper json) {
+  LiveStream(
+      AgentDirectory agents,
+      EventHistory events,
+      ObjectMapper json,
+      @Value("${live-stream.max-viewers}") int maxViewers) {
+    if (maxViewers < 1) {
+      throw new IllegalStateException("MAX_VIEWERS must be 1 or more. Set it in .env.");
+    }
     this.agents = agents;
     this.events = events;
     this.json = json;
+    this.maxViewers = maxViewers;
   }
 
   void add(Viewer viewer) {
+    takePlace(viewer);
     viewer.start();
     newViewers.add(viewer);
     if (stopping) {
       viewer.close();
+    }
+  }
+
+  /** A page that was closed keeps its place until the next message to it fails. */
+  private void takePlace(Viewer viewer) {
+    synchronized (connected) {
+      connected.removeIf(other -> !other.isOpen());
+      if (connected.size() >= maxViewers) {
+        throw new TooManyViewersException(maxViewers);
+      }
+      connected.add(viewer);
     }
   }
 

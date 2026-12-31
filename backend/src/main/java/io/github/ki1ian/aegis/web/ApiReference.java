@@ -74,7 +74,8 @@ class ApiReference {
               "LiveMessage",
               "Telemetry",
               "Fleet",
-              "AgentNumbers")
+              "AgentNumbers",
+              "About")
           .map(api.getComponents().getSchemas()::get)
           .forEach(schema -> schema.setRequired(List.copyOf(schema.getProperties().keySet())));
 
@@ -87,7 +88,7 @@ class ApiReference {
       api.getPaths().values().stream()
           .flatMap(path -> path.readOperations().stream())
           .flatMap(operation -> operation.getResponses().entrySet().stream())
-          .filter(response -> response.getKey().startsWith("4"))
+          .filter(response -> !response.getKey().startsWith("2"))
           .forEach(response -> describeError(response.getValue()));
     };
   }

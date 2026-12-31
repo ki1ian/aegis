@@ -13,6 +13,7 @@ Fleets
   small     8 agents with an ordinary day (default)
   large     1000 agents
   trouble   12 agents that fail, ask and crash a lot
+  demo      24 agents, a bit of everything. The public demo shows these
 
 Options
   --agents <number>   Use this many agents instead

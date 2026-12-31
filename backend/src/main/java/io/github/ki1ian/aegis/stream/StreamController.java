@@ -33,6 +33,7 @@ class StreamController {
           @Content(
               mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
               schema = @Schema(implementation = LiveMessage.class)))
+  @ApiResponse(responseCode = "503", description = "Too many pages follow the stream already")
   @GetMapping(path = "/api/v1/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   SseEmitter follow() {
     Viewer viewer = new Viewer();

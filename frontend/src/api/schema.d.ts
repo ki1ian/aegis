@@ -127,6 +127,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/about': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Ask what kind of server this is */
+    get: operations['about']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -285,6 +302,10 @@ export interface components {
         [key: string]: unknown
       }
     }
+    SseEmitter: {
+      /** Format: int64 */
+      timeout?: number
+    }
     Page: {
       events: components['schemas']['StoredEvent'][]
       /** Format: int64 */
@@ -292,6 +313,10 @@ export interface components {
     }
     AgentList: {
       agents: components['schemas']['AgentView'][]
+    }
+    About: {
+      /** @description Whether this is a demo with made-up agents, where nothing can change */
+      demo: boolean
     }
     FieldProblem: {
       field?: string
@@ -551,6 +576,15 @@ export interface operations {
           'text/event-stream': components['schemas']['LiveMessage']
         }
       }
+      /** @description Too many pages follow the stream already */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
     }
   }
   all: {
@@ -638,6 +672,26 @@ export interface operations {
         }
         content: {
           'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  about: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['About']
         }
       }
     }

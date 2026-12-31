@@ -1,0 +1,31 @@
+# Turns Aegis into the public demo: made-up agents, and nothing that a visitor could change.
+# Used together with the normal file, from the repository root:
+#   docker compose -f compose.yaml -f deploy/compose.demo.yaml up -d --build
+
+# A name of its own gives it a database of its own, away from real agents.
+name: aegis-demo
+
+services:
+  app:
+    environment:
+      DEMO: 'true'
+      # The simulator knows the server under this name.
+      ALLOWED_HOSTS: app,${ALLOWED_HOSTS:-}
+      # Made-up events are not worth keeping for long.
+      KEEP_EVENTS: 2d
+
+  simulator:
+    image: node:26-alpine
+    command: node /tools/simulator/simulator.mjs demo
+    environment:
+      AEGIS_URL: http://app:8080
+      API_KEY: ${API_KEY}
+    volumes:
+      - ./tools:/tools:ro
+    user: node
+    # So that "docker compose stop" does not have to wait for it.
+    init: true
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped

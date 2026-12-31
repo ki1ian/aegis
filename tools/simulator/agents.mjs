@@ -10,6 +10,14 @@ const NORMAL = {
   interrupt: 0.05,
   crash: 0,
 }
+/** For visitors who only stay a moment: a bit of everything, and most agents busy. */
+const DEMO = {
+  toolError: 0.08,
+  question: 0.05,
+  fail: 0.1,
+  interrupt: 0.05,
+  crash: 0.05,
+}
 const TROUBLED = {
   toolError: 0.3,
   question: 0.25,
@@ -22,6 +30,7 @@ export const FLEETS = {
   small: { agents: 8, habits: NORMAL },
   large: { agents: 1000, habits: NORMAL },
   trouble: { agents: 12, habits: TROUBLED },
+  demo: { agents: 24, habits: DEMO },
 }
 
 const PROJECTS = [

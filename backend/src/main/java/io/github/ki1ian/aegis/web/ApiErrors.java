@@ -3,6 +3,7 @@ package io.github.ki1ian.aegis.web;
 import io.github.ki1ian.aegis.agent.AgentNotOfflineException;
 import io.github.ki1ian.aegis.agent.UnknownAgentException;
 import io.github.ki1ian.aegis.event.InvalidEventException;
+import io.github.ki1ian.aegis.stream.TooManyViewersException;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpHeaders;
@@ -42,6 +43,11 @@ class ApiErrors extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   ProblemDetail agentNotOffline(AgentNotOfflineException e) {
     return problem(HttpStatus.CONFLICT, "agent_not_offline", e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail tooManyViewers(TooManyViewersException e) {
+    return problem(HttpStatus.SERVICE_UNAVAILABLE, "too_many_viewers", e.getMessage());
   }
 
   @ExceptionHandler
