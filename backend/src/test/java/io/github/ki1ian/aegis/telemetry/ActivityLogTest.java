@@ -8,6 +8,7 @@ import io.github.ki1ian.aegis.agent.AgentDirectory;
 import io.github.ki1ian.aegis.agent.AgentSaved;
 import io.github.ki1ian.aegis.agent.AgentState;
 import io.github.ki1ian.aegis.agent.AgentView;
+import io.github.ki1ian.aegis.agent.AgentsDeleted;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +66,16 @@ class ActivityLogTest {
   void leavesOutAgentsThatWereNotActive() {
     changed("09:00", AgentState.ACTIVE);
     changed("09:59", AgentState.OFFLINE);
+
+    assertThat(loads()).isEmpty();
+  }
+
+  @Test
+  void forgetsAgentsThatWereDeleted() {
+    changed("10:00", AgentState.ACTIVE);
+    changed("10:03", AgentState.OFFLINE);
+
+    log.forget(new AgentsDeleted(List.of("test:1")));
 
     assertThat(loads()).isEmpty();
   }

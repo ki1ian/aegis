@@ -33,8 +33,17 @@ export function forgetChosenName(key: string) {
   return request<Agent>(`${agentPath(key)}/name`, { method: 'DELETE' })
 }
 
+/** Deletes an offline agent with its sub-agents and everything they reported, for good. */
+export async function deleteAgent(key: string) {
+  await send(agentPath(key), { method: 'DELETE' })
+}
+
 async function request<T>(path: string, options: RequestInit): Promise<T> {
+  return (await (await send(path, options)).json()) as T
+}
+
+async function send(path: string, options: RequestInit) {
   const response = await fetch(path, options)
   if (!response.ok) throw new Error(`${path} answered ${response.status}`)
-  return (await response.json()) as T
+  return response
 }

@@ -38,6 +38,15 @@ export function applyUpdate({ agents, events }: LiveMessage) {
   }))
 }
 
+/** These agents were deleted, and everything they reported with them. */
+export function forgetAgents(keys: string[]) {
+  const gone = new Set(keys)
+  useLive.setState(({ agents, events }) => ({
+    agents: byKey(Object.values(agents).filter(({ key }) => !gone.has(key))),
+    events: events.filter((event) => !gone.has(event.agent_key)),
+  }))
+}
+
 /** Keeps showing the last known data, but marks it as old. */
 export function connectionLost() {
   useLive.setState({ connection: 'lost' })

@@ -46,6 +46,23 @@ class AgentStore {
         .list();
   }
 
+  /** The agent with everyone who works for it, and for them. Empty if there is no such agent. */
+  List<Agent> findWithSubAgents(String key) {
+    // UNION leaves out who is already there, so agents that name each other as parent are no trap.
+    return jdbc.sql(
+            """
+            WITH RECURSIVE family AS (
+                SELECT agent_key FROM agents WHERE agent_key = ?
+                UNION
+                SELECT a.agent_key FROM agents a JOIN family ON a.parent_key = family.agent_key
+            )
+            SELECT * FROM agents JOIN family USING (agent_key)
+            """)
+        .param(key)
+        .query(AgentStore::toAgent)
+        .list();
+  }
+
   /** Names of agents that are not offline, own and chosen ones. */
   Set<String> namesInUse() {
     return jdbc.sql(
@@ -128,24 +145,26 @@ class AgentStore {
    * @return how many agents were deleted
    */
   int deleteOfflineWithoutEvents() {
-    int deleted =
+    List<String> keys =
         jdbc.sql(
                 """
-                DELETE FROM agents
+                SELECT agent_key FROM agents
                 WHERE state = 'offline'
                   AND NOT EXISTS (SELECT 1 FROM events WHERE events.agent_key = agents.agent_key)
                 """)
-            .update();
-    if (deleted > 0) {
-      jdbc.sql(
-              """
-              DELETE FROM agent_names
-              WHERE NOT EXISTS (SELECT 1 FROM agents WHERE agents.agent_key = agent_names.agent_key)
-              """)
-          .update();
-      publisher.publishEvent(new AgentsDeleted());
+            .query(String.class)
+            .list();
+    if (!keys.isEmpty()) {
+      delete(keys);
     }
-    return deleted;
+    return keys.size();
+  }
+
+  /** Deletes these agents with the names people gave them. */
+  void delete(List<String> keys) {
+    jdbc.sql("DELETE FROM agents WHERE agent_key IN (:keys)").param("keys", keys).update();
+    jdbc.sql("DELETE FROM agent_names WHERE agent_key IN (:keys)").param("keys", keys).update();
+    publisher.publishEvent(new AgentsDeleted(keys));
   }
 
   private static Agent toAgent(ResultSet row, int rowNumber) throws SQLException {

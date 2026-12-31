@@ -13,7 +13,7 @@ import { useNow } from '../time/now.ts'
 import { AgentName } from './AgentName.tsx'
 import styles from './AgentProfile.module.css'
 import { ConnectionArc } from './ConnectionArc.tsx'
-import { connectionsOf } from './connections.ts'
+import { allSubAgentsOf, connectionsOf } from './connections.ts'
 import { useAgentEvents } from './useAgentEvents.ts'
 
 /** Everything about the selected agent. */
@@ -67,7 +67,11 @@ function Profile({ agent }: { agent: Agent }) {
 
   return (
     <div ref={profile} tabIndex={-1} className={styles.profile}>
-      <AgentName key={agent.key} agent={agent} />
+      <AgentName
+        key={agent.key}
+        agent={agent}
+        subAgents={allSubAgentsOf(agent, agents)}
+      />
       <p className={styles.state}>
         <StateLabel state={agent.state} />
         {needsAttention(agent.state) && <span>{attentionReason(agent)}</span>}

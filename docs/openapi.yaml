@@ -277,6 +277,35 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+    delete:
+      tags:
+      - Agents
+      summary: Delete an agent for good
+      description: "Also deletes its sub-agents, all their events and the names given\
+        \ to them. This cannot be undone. If the agent reports again later, it starts\
+        \ as a new one."
+      operationId: delete
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: There is no agent with this key
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: It or one of its sub-agents is not offline
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
 components:
   schemas:
     NewName:

@@ -3,36 +3,62 @@ import { forgetChosenName, renameAgent } from '../api/client.ts'
 import type { Agent } from '../api/types.ts'
 import { applyUpdate } from '../live/store.ts'
 import styles from './AgentName.module.css'
+import { DeleteAgent } from './DeleteAgent.tsx'
 
 /** The same limit as on the server */
 const LONGEST = 100
 
-/** The name of an agent, and the form to change it. */
-export function AgentName({ agent }: { agent: Agent }) {
-  const [isOpen, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const wasOpen = useRef(false)
+interface AgentNameProps {
+  agent: Agent
+  /** Everyone who works for it, and for them. */
+  subAgents: Agent[]
+}
+
+/** The name of an agent, and what can be done with it: rename it or, once it is over, delete it. */
+export function AgentName({ agent, subAgents }: AgentNameProps) {
+  const [opened, setOpened] = useState<'rename' | 'delete' | null>(null)
+  const title = useRef<HTMLDivElement>(null)
+  const wasOpen = useRef<typeof opened>(null)
+  // One that is still there would come back with its next event.
+  const isOver = [agent, ...subAgents].every(({ state }) => state === 'offline')
+  const open = opened === 'delete' && !isOver ? null : opened
 
   useEffect(() => {
     // The form is gone, and the keyboard should not lose its place with it.
-    if (wasOpen.current && !isOpen) button.current!.focus()
-    wasOpen.current = isOpen
-  }, [isOpen])
+    if (wasOpen.current && !open) {
+      const buttons = title.current!.querySelectorAll('button')
+      const button = wasOpen.current === 'delete' && isOver ? 1 : 0
+      buttons[button].focus()
+    }
+    wasOpen.current = open
+  }, [open, isOver])
 
-  if (isOpen) {
-    return <RenameForm agent={agent} onClose={() => setOpen(false)} />
+  const close = () => setOpened(null)
+  if (open === 'rename') return <RenameForm agent={agent} onClose={close} />
+  if (open === 'delete') {
+    return <DeleteAgent agent={agent} subAgents={subAgents} onClose={close} />
   }
   return (
-    <div className={styles.title}>
+    <div ref={title} className={styles.title}>
       <h3 className={styles.name}>{agent.name}</h3>
-      <button
-        ref={button}
-        type="button"
-        className={styles.button}
-        onClick={() => setOpen(true)}
-      >
-        Rename
-      </button>
+      <div className={styles.buttons}>
+        <button
+          type="button"
+          className={styles.button}
+          onClick={() => setOpened('rename')}
+        >
+          Rename
+        </button>
+        {isOver && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setOpened('delete')}
+          >
+            Delete
+          </button>
+        )}
+      </div>
     </div>
   )
 }

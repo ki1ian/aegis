@@ -4,6 +4,7 @@ import io.github.ki1ian.aegis.agent.AgentDirectory;
 import io.github.ki1ian.aegis.agent.AgentSaved;
 import io.github.ki1ian.aegis.agent.AgentState;
 import io.github.ki1ian.aegis.agent.AgentView;
+import io.github.ki1ian.aegis.agent.AgentsDeleted;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
@@ -45,6 +46,12 @@ class ActivityLog {
   @TransactionalEventListener(fallbackExecution = true)
   synchronized void remember(AgentSaved agent) {
     timelineOf(agent.key()).add(agent.since(), agent.state() == AgentState.ACTIVE);
+  }
+
+  /** They must not appear in the numbers of the last minutes either. */
+  @TransactionalEventListener(fallbackExecution = true)
+  synchronized void forget(AgentsDeleted deleted) {
+    timelines.keySet().removeAll(deleted.keys());
   }
 
   /**

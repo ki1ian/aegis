@@ -358,4 +358,83 @@ describe('AgentProfile', () => {
       expect(screen.queryByRole('textbox')).toBeNull()
     })
   })
+
+  describe('deleting', () => {
+    const button = (name: string) => screen.queryByRole('button', { name })
+    const press = (name: string) => fireEvent.click(button(name)!)
+    const question = () => screen.getByRole('group', { name: /^Delete/ })
+    const offline = (key: string, parent_key: string | null = null) =>
+      agent(key, { state: 'offline', parent_key })
+
+    it('is only offered when nobody is left who could report', async () => {
+      await show('a', [
+        offline('a'),
+        offline('b', 'a'),
+        agent('c', { parent_key: 'b' }),
+      ])
+      expect(button('Delete')).toBeNull()
+
+      act(() => applyUpdate({ agents: [offline('c', 'b')], events: [] }))
+      expect(button('Delete')).not.toBeNull()
+
+      press('Delete')
+      act(() => applyUpdate({ agents: [agent('a')], events: [] }))
+      expect(button('Delete for good')).toBeNull()
+      expect(document.activeElement!.textContent).toBe('Rename')
+    })
+
+    it('asks first, and says what goes with it', async () => {
+      await show('a', [offline('a'), offline('b', 'a'), offline('c', 'b')])
+      server.mockClear()
+
+      press('Delete')
+      expect(question().textContent).toMatch(
+        /^Delete A\?Its 2 sub-agents .* cannot be undone/,
+      )
+      expect(document.activeElement!.textContent).toBe('Cancel')
+
+      press('Cancel')
+      expect(document.activeElement!.textContent).toBe('Delete')
+      press('Delete')
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+      expect(title()).toBe('A')
+      expect(server).not.toHaveBeenCalled()
+    })
+
+    it('removes the agent, its sub-agents and their events', async () => {
+      await show(
+        'tool:a/1',
+        [offline('tool:a/1'), offline('b', 'tool:a/1'), agent('c')],
+        [
+          event(3, { agent_key: 'c' }),
+          event(2, { agent_key: 'b' }),
+          event(1, { agent_key: 'tool:a/1' }),
+        ],
+      )
+      server.mockReset().mockReturnValue(null)
+
+      press('Delete')
+      press('Delete for good')
+      await settle()
+
+      expect(requests()).toEqual(['DELETE /api/v1/agents/tool%3Aa%2F1'])
+      expect(Object.keys(useLive.getState().agents)).toEqual(['c'])
+      expect(useLive.getState().events.map(({ id }) => id)).toEqual([3])
+      expect(useSelection.getState()).toEqual(NOTHING_SELECTED)
+      expect(screen.getByText(/Select an agent/)).toBeTruthy()
+    })
+
+    it('keeps everything when it fails', async () => {
+      await show('a', [offline('a')])
+      server.mockImplementation(() => {
+        throw new TypeError('Failed to fetch')
+      })
+      press('Delete')
+      press('Delete for good')
+      await settle()
+
+      expect(screen.getByRole('alert').textContent).toMatch(/nothing was/i)
+      expect(Object.keys(useLive.getState().agents)).toEqual(['a'])
+    })
+  })
 })

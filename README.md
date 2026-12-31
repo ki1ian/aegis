@@ -170,6 +170,9 @@ agent it works for. Click a squad, scroll or pinch to zoom, and drag to move. _O
 the map a page of its own. An agent leaves the map after an hour offline; the status board still has
 it, among the earlier sessions.
 
+An agent that is offline can be deleted in its profile, together with its sub-agents and everything
+they reported. Aegis asks first, because this cannot be undone.
+
 The bar at the lower edge finds agents and commands. These keys work anywhere on the page: `/` for
 the bar, `L` for the event log, `M` for the large map, `T` for the next theme, the arrow keys to
 select an agent, `Enter` to inspect it and `Esc` to go back. The letters can be turned off with a

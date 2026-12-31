@@ -89,12 +89,17 @@ the server starts and then every 6 hours. It deletes events that are older than 
 in `.env`), and then the agents that are offline and have no events left, with the names people gave
 them. Everyone who watches the live stream gets a new snapshot afterwards.
 
+People can delete an agent earlier, but only when it and all its sub-agents are offline. They all go,
+with their events and names, and nobody can bring them back. An agent that is still there would return
+with its next event anyway, without its past.
+
 ## Reading agents and events
 
 | Request                            | Answer                                                 |
 | ---------------------------------- | ------------------------------------------------------ |
 | `GET /api/v1/agents`               | Every agent with its current state                     |
 | `GET /api/v1/agents/{key}`         | One agent                                              |
+| `DELETE /api/v1/agents/{key}`      | Deletes an offline agent and its sub-agents for good   |
 | `PUT /api/v1/agents/{key}/name`    | Gives the agent a name, sent as `{"name": "REVIEWER"}` |
 | `DELETE /api/v1/agents/{key}/name` | Goes back to the agent's own name                      |
 | `GET /api/v1/events`               | The event log, newest first, with optional filters     |
