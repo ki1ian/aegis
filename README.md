@@ -162,7 +162,9 @@ colors are in `frontend/src/theme/themes.css`, and components use only the names
 
 The status board lists every agent by squad, with sub-agents below the agent they work for. Agents that
 ended a while ago are folded into one line, which a click opens: finished sub-agents after 5 minutes,
-and sessions after an hour, at the end of the board.
+and sessions after an hour, at the end of the board. The sign beside a name shows the
+tool that the agent runs in. A tool without a sign gets its first two letters. All signs are in
+`frontend/src/agents/tools.ts`.
 
 The network map draws the fleet like a galaxy. Far out, each squad is a glowing cluster that shows how
 many of its agents need you. Closer, there are the agents, with a line from each sub-agent to the

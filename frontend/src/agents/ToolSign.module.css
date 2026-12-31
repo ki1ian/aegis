@@ -1,0 +1,27 @@
+.sign {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.sign svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.sign[data-letters] {
+  border: 1px solid;
+  border-radius: 0.125rem;
+  text-align: center;
+}
+
+/* Not text on the page, so that it is neither read out nor found besides the full name */
+.sign[data-letters]::before {
+  content: attr(data-letters);
+  display: block;
+  font: 700 0.5625rem/0.875rem var(--font-data);
+  letter-spacing: -0.03em;
+}

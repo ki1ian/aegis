@@ -3,6 +3,8 @@ import { attentionReason } from '../agents/attention.ts'
 import { inspectAgent, useSelection } from '../agents/selection.ts'
 import { StateLabel } from '../agents/StateLabel.tsx'
 import { needsAttention } from '../agents/states.ts'
+import { toolOf } from '../agents/tools.ts'
+import { ToolSign } from '../agents/ToolSign.tsx'
 import type { Agent } from '../api/types.ts'
 import { describeEvent } from '../events/words.ts'
 import { useLive } from '../live/store.ts'
@@ -62,7 +64,6 @@ function Profile({ agent }: { agent: Agent }) {
         timeStyle: 'short',
       }),
     ],
-    ['Reported by', agent.source],
   ].filter(([, value]) => value)
 
   return (
@@ -80,6 +81,15 @@ function Profile({ agent }: { agent: Agent }) {
               <dd>{value}</dd>
             </div>
           ))}
+          <div>
+            <dt>Reported by</dt>
+            <dd className={styles.tool}>
+              <span aria-hidden="true">
+                <ToolSign source={agent.source} />
+              </span>
+              {toolOf(agent.source).label}
+            </dd>
+          </div>
         </dl>
         <ConnectionArc
           agent={agent}

@@ -106,6 +106,17 @@
   padding-left: calc(var(--depth) * 1.25rem);
 }
 
+/* The sign of the tool stands beside the name and what is below it. */
+.named {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.named > :last-child {
+  min-width: 0;
+}
+
 /* The corner that ties a sub-agent to the line above */
 .callsign[data-sub]::before {
   content: '';
