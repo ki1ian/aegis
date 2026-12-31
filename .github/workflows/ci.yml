@@ -74,9 +74,16 @@ jobs:
           npm ci
           npx playwright install --with-deps --only-shell chromium
           npm run test:browser
+      - name: The public demo, seen by a visitor
+        run: |
+          docker compose stop
+          docker compose -f compose.yaml -f deploy/compose.demo.yaml up -d --wait --wait-timeout 180
+          deploy/visit.sh http://localhost:8080
       - name: Logs
         if: failure()
-        run: docker compose logs
+        run: |
+          docker compose logs
+          docker compose -f compose.yaml -f deploy/compose.demo.yaml logs
       - name: Screenshots and traces
         if: failure()
         uses: actions/upload-artifact@v7
@@ -84,3 +91,32 @@ jobs:
           name: browser-tests
           path: frontend/test-results/
           retention-days: 7
+
+  hosting:
+    name: Hosting (the demo's setup at AWS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      # None of this needs an AWS account.
+      - name: Terraform
+        working-directory: deploy/aws
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -lockfile=readonly
+          terraform validate
+          terraform test
+      - name: Preparation of the account
+        run: pipx run cfn-lint==1.64.0 deploy/aws/account.yaml
+      - name: Scripts
+        run: shellcheck deploy/*.sh deploy/*/*.sh
+      - name: Files for the server
+        run: |
+          cp .env.example .env
+          docker compose -f compose.yaml -f deploy/compose.demo.yaml -f deploy/compose.server.yaml config --quiet
+        env:
+          DB_PASSWORD: made-up
+          API_KEY: made-up
+          IMAGE: made-up
