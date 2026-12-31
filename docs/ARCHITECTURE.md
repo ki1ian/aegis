@@ -168,6 +168,16 @@ needed. `compose.yaml` adds PostgreSQL and makes both reachable from this comput
 Browsers keep scripts, styles and fonts for good, because a changed file gets a new name. They ask for
 `index.html` each time, so an update shows up at once.
 
+## Who may ask
+
+Reading needs no password, because only programs on this computer can reach the server. That alone would
+not stop a website: it can let its own domain point at the visitor's computer (DNS rebinding), and the
+browser would then take Aegis for a part of that website.
+
+So `HostCheck` looks at the host name of every request. The server answers under `localhost`, any IP
+address, and the names in `ALLOWED_HOSTS`. Everything else gets a `403`. IP addresses are safe, because
+the attack only works with a name.
+
 ## API reference
 
 [openapi.yaml](openapi.yaml) describes every request and answer in the OpenAPI format, which many

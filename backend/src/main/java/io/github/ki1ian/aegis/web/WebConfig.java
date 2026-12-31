@@ -13,14 +13,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 class WebConfig implements WebMvcConfigurer {
 
+  private final HostCheck hostCheck;
   private final IngestionGuard ingestionGuard;
 
-  WebConfig(IngestionGuard ingestionGuard) {
+  WebConfig(HostCheck hostCheck, IngestionGuard ingestionGuard) {
+    this.hostCheck = hostCheck;
     this.ingestionGuard = ingestionGuard;
   }
 
   @Override
   public void addInterceptors(InterceptorRegistry registry) {
+    // Everything, also the page itself.
+    registry.addInterceptor(hostCheck);
     registry.addInterceptor(ingestionGuard).addPathPatterns("/api/v1/events");
   }
 

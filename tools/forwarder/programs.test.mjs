@@ -144,6 +144,8 @@ test('the setup connects, checks the key, and disconnects', async () => {
 
   answer = answerWith(401)
   assert.match((await run('setup.mjs', { env })).output, /not accept the key/)
+  answer = answerWith(403)
+  assert.match((await run('setup.mjs', { env })).output, /ALLOWED_HOSTS/)
   assert.equal(readFileSync(`${file}.before-aegis`, 'utf8'), original)
 
   await run('setup.mjs', { env, args: ['--remove'] })

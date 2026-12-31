@@ -108,6 +108,9 @@ async function checkServer() {
   if (answer.status === 401) {
     return 'Aegis is running but does not accept the key. Restart it after a change to API_KEY in .env.'
   }
+  if (answer.status === 403) {
+    return `Aegis is running but does not answer under the name ${new URL(server.url).hostname}. Add it to ALLOWED_HOSTS in .env and restart Aegis.`
+  }
   return 'Aegis is running and accepts the key.'
 }
 

@@ -82,6 +82,7 @@ fields above either.
 | 200    | An event with this `event_id` was already stored. Nothing changed.               |
 | 400    | The event breaks a rule. `errors` lists each field at fault. Do not retry as is. |
 | 401    | The key is missing or wrong                                                      |
+| 403    | The server does not answer under this host name (`ALLOWED_HOSTS` in `.env`)      |
 | 411    | The request has no `Content-Length` header                                       |
 | 413    | The event is larger than 4096 bytes                                              |
 | 429    | Too many events at once. Send this one again after a second.                     |

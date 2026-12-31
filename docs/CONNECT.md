@@ -148,6 +148,8 @@ PowerShell for every hook.
 - For a command that runs longer than about ten seconds, Codex does not report the end. It has no time.
 - After you close Codex or type `/clear`, the old session shows as idle for about a minute. Codex keeps
   it in the background that long. Work that is still going on continues there, and stays visible.
+- In the editor extension, going back from a chat does not end it, so its agent stays idle. It goes
+  offline when you archive the chat, or after 30 quiet minutes.
 - After a `/review`, the session shows as active until your next prompt.
 - When the connection to the model drops, the agent shows a fault while Codex tries again.
 - Codex in the cloud cannot reach a server on your computer.
