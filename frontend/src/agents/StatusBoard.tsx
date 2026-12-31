@@ -28,6 +28,7 @@ import { inspectAgent, selectAgent, useSelection } from './selection.ts'
 import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
 import styles from './StatusBoard.module.css'
+import { ToolSign } from './ToolSign.tsx'
 import { useVisibleLines } from './visible.ts'
 
 /** The height of a line in rem. All lines are equally high, so that their place can be computed. */
@@ -304,20 +305,25 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
     <>
       <span
         role="cell"
-        className={styles.callsign}
+        className={`${styles.callsign} ${styles.named}`}
         style={{ '--depth': Math.min(depth, 3) } as CSSProperties}
         data-sub={depth > 0 || undefined}
       >
-        <button
-          type="button"
-          tabIndex={isTabStop ? 0 : -1}
-          className={lineStyles.name}
-          title={agent.name}
-          aria-label={parent ? `${agent.name}, works for ${parent}` : undefined}
-        >
-          {agent.name}
-        </button>
-        {role && <span className={styles.detail}>{role}</span>}
+        <ToolSign source={agent.source} />
+        <span>
+          <button
+            type="button"
+            tabIndex={isTabStop ? 0 : -1}
+            className={lineStyles.name}
+            title={agent.name}
+            aria-label={
+              parent ? `${agent.name}, works for ${parent}` : undefined
+            }
+          >
+            {agent.name}
+          </button>
+          {role && <span className={styles.detail}>{role}</span>}
+        </span>
       </span>
       <span role="cell">
         <StateLabel state={agent.state} />

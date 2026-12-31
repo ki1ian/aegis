@@ -11,6 +11,7 @@ import { fullName, keepNumbers } from './names.ts'
 import { inspectAgent, selectAgent, useSelection } from './selection.ts'
 import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
+import { ToolSign } from './ToolSign.tsx'
 
 /** The agents that get no further without a person, most urgent first. */
 export function AttentionList() {
@@ -70,14 +71,17 @@ const Line = memo(function Line(props: LineProps) {
       className={`${lineStyles.line} ${styles.line}`}
       onClick={() => inspectAgent(agent.key)}
     >
-      <button
-        type="button"
-        tabIndex={isTabStop ? 0 : -1}
-        className={`${lineStyles.name} ${styles.name}`}
-        title={name}
-      >
-        {keepNumbers(name)}
-      </button>
+      <span className={styles.who}>
+        <ToolSign source={agent.source} />
+        <button
+          type="button"
+          tabIndex={isTabStop ? 0 : -1}
+          className={`${lineStyles.name} ${styles.name}`}
+          title={name}
+        >
+          {keepNumbers(name)}
+        </button>
+      </span>
       <span className={styles.state}>
         <StateLabel state={agent.state} />
       </span>
