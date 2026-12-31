@@ -239,6 +239,12 @@ paths:
             text/event-stream:
               schema:
                 $ref: "#/components/schemas/LiveMessage"
+        "503":
+          description: Too many pages follow the stream already
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/agents:
     get:
       tags:
@@ -306,6 +312,19 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/Problem"
+  /api/v1/about:
+    get:
+      tags:
+      - Server
+      summary: Ask what kind of server this is
+      operationId: about
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/About"
 components:
   schemas:
     NewName:
@@ -596,6 +615,12 @@ components:
       - received_at
       - source
       - type
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
     Page:
       type: object
       properties:
@@ -620,6 +645,15 @@ components:
             $ref: "#/components/schemas/AgentView"
       required:
       - agents
+    About:
+      type: object
+      properties:
+        demo:
+          type: boolean
+          description: "Whether this is a demo with made-up agents, where nothing\
+            \ can change"
+      required:
+      - demo
     FieldProblem:
       type: object
       properties:

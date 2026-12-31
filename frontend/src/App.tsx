@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
 import { Footer } from './commands/Footer.tsx'
+import { DemoBanner } from './demo/DemoBanner.tsx'
+import { useAskIfDemo } from './demo/demo.ts'
 import { EventLog } from './events/log/EventLog.tsx'
 import { Clock } from './header/Clock.tsx'
 import { Counts } from './header/Counts.tsx'
@@ -24,6 +26,7 @@ const CONNECTION_TEXT: Record<Connection, string> = {
 export default function App() {
   useEffect(followStream, [])
   useTelemetryUpdates()
+  useAskIfDemo()
   const theme = useTheme()
   const page = usePage()
   const connection = useLive((live) => live.connection)
@@ -40,6 +43,7 @@ export default function App() {
         <Clock className={styles.clock} />
         <ThemeSwitch {...theme} />
       </header>
+      <DemoBanner />
       {page === 'map' ? <MapPage /> : <Shell />}
       <Footer {...theme} />
       <EventLog />

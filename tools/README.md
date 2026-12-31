@@ -11,6 +11,7 @@ From the repository root, on macOS, Windows and Linux:
 node tools/simulator/simulator.mjs          # 8 agents with an ordinary day
 node tools/simulator/simulator.mjs large    # 1000 agents
 node tools/simulator/simulator.mjs trouble  # 12 agents that fail, ask and crash a lot
+node tools/simulator/simulator.mjs demo     # 24 agents, a bit of everything
 ```
 
 `--speed 10` plays ten times as fast, and `--help` shows all options. Stop it with Ctrl+C.

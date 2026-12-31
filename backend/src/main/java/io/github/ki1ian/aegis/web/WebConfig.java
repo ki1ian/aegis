@@ -14,10 +14,12 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 class WebConfig implements WebMvcConfigurer {
 
   private final HostCheck hostCheck;
+  private final DemoMode demoMode;
   private final IngestionGuard ingestionGuard;
 
-  WebConfig(HostCheck hostCheck, IngestionGuard ingestionGuard) {
+  WebConfig(HostCheck hostCheck, DemoMode demoMode, IngestionGuard ingestionGuard) {
     this.hostCheck = hostCheck;
+    this.demoMode = demoMode;
     this.ingestionGuard = ingestionGuard;
   }
 
@@ -25,7 +27,8 @@ class WebConfig implements WebMvcConfigurer {
   public void addInterceptors(InterceptorRegistry registry) {
     // Everything, also the page itself.
     registry.addInterceptor(hostCheck);
-    registry.addInterceptor(ingestionGuard).addPathPatterns("/api/v1/events");
+    registry.addInterceptor(demoMode);
+    registry.addInterceptor(ingestionGuard).addPathPatterns(DemoMode.EVENTS);
   }
 
   /**

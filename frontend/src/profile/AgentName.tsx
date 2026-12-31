@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { forgetChosenName, renameAgent } from '../api/client.ts'
+import { useDemo } from '../demo/demo.ts'
 import type { Agent } from '../api/types.ts'
 import { applyUpdate } from '../live/store.ts'
 import styles from './AgentName.module.css'
@@ -17,6 +18,7 @@ interface AgentNameProps {
 /** The name of an agent, and what can be done with it: rename it or, once it is over, delete it. */
 export function AgentName({ agent, subAgents }: AgentNameProps) {
   const [opened, setOpened] = useState<'rename' | 'delete' | null>(null)
+  const isDemo = useDemo((demo) => demo.isDemo)
   const title = useRef<HTMLDivElement>(null)
   const wasOpen = useRef<typeof opened>(null)
   // One that is still there would come back with its next event.
@@ -41,24 +43,26 @@ export function AgentName({ agent, subAgents }: AgentNameProps) {
   return (
     <div ref={title} className={styles.title}>
       <h3 className={styles.name}>{agent.name}</h3>
-      <div className={styles.buttons}>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => setOpened('rename')}
-        >
-          Rename
-        </button>
-        {isOver && (
+      {!isDemo && (
+        <div className={styles.buttons}>
           <button
             type="button"
             className={styles.button}
-            onClick={() => setOpened('delete')}
+            onClick={() => setOpened('rename')}
           >
-            Delete
+            Rename
           </button>
-        )}
-      </div>
+          {isOver && (
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() => setOpened('delete')}
+            >
+              Delete
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

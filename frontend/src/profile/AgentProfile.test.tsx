@@ -20,6 +20,7 @@ import {
   EMPTY,
   useLive,
 } from '../live/store.ts'
+import { useDemo } from '../demo/demo.ts'
 import { NO_TELEMETRY, useTelemetry } from '../telemetry/store.ts'
 import { agent } from '../test/agent.ts'
 import { event } from '../test/event.ts'
@@ -73,6 +74,7 @@ beforeEach(() => {
   )
   useLive.setState(EMPTY, true)
   useSelection.setState(NOTHING_SELECTED)
+  useDemo.setState({ isDemo: false })
   useTelemetry.setState(NO_TELEMETRY, true)
 })
 
@@ -276,6 +278,15 @@ describe('AgentProfile', () => {
     const input = () => screen.getByRole<HTMLInputElement>('textbox')
     const type = (value: string) =>
       fireEvent.change(input(), { target: { value } })
+
+    it('is not offered in a demo', async () => {
+      useDemo.setState({ isDemo: true })
+      await show('a', [agent('a', { state: 'offline' })])
+
+      expect(title()).toBe('A')
+      expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
+    })
 
     it('sends the new name and shows it', async () => {
       await show('tool:a/1', [agent('tool:a/1', { name: 'HERON' })])

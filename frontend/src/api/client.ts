@@ -1,4 +1,4 @@
-import type { Agent, EventPage, Telemetry } from './types.ts'
+import type { About, Agent, EventPage, Telemetry } from './types.ts'
 
 const agentPath = (key: string) => `/api/v1/agents/${encodeURIComponent(key)}`
 
@@ -13,6 +13,11 @@ export function fetchEventsOf(key: string, limit: number, signal: AbortSignal) {
 /** One page of the event log, newest first. */
 export function fetchEvents(query: URLSearchParams, signal: AbortSignal) {
   return request<EventPage>(`/api/v1/events?${query}`, { signal })
+}
+
+/** What kind of server this is. */
+export function fetchAbout() {
+  return request<About>('/api/v1/about', {})
 }
 
 /** How busy the agents were in the last minutes, all together and each. */

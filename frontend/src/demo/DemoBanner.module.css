@@ -1,0 +1,14 @@
+.banner {
+  flex: none;
+  margin: 0;
+  padding: 0.5rem 1.5rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+@media (width < 640px) {
+  .banner {
+    padding-inline: 1rem;
+  }
+}
