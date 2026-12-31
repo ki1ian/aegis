@@ -31,6 +31,10 @@ computer's BIOS or UEFI settings.
 4. Connect Claude Code or Codex as described in [docs/CONNECT.md](docs/CONNECT.md). This needs
    [Node.js 26](https://nodejs.org/) on your computer.
 
+For a window and an icon of its own, install the page as an app: in Chrome or Edge with the icon at the
+right end of the address bar, in Safari with _File > Add to Dock_. It is the same page, so the containers
+still have to run.
+
 Aegis can only be reached from your own computer. It starts again together with Docker, until you stop it
 with `docker compose down`. The data is kept. To update, run `git pull` and the command from step 2 again.
 

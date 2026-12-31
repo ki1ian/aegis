@@ -19,6 +19,16 @@ function firstTheme(): Theme {
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'command'
 }
 
+/** As an app, Aegis has a title bar of its own. It takes the color of the page's upper bar. */
+function colorTitleBar() {
+  const color = getComputedStyle(document.documentElement).getPropertyValue(
+    '--bar',
+  )
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', color)
+}
+
 /** The current theme, and a function that changes and remembers it. */
 export function useTheme() {
   const [theme, setTheme] = useState(firstTheme)
@@ -26,6 +36,7 @@ export function useTheme() {
   // Runs before the browser draws, so the page never appears in the wrong theme first.
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
+    colorTitleBar()
   }, [theme])
 
   function chooseTheme(next: Theme) {
