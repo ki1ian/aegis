@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -28 1344 1344">
+  <!-- The logo as an app icon, without a background. The other icons are made from this one. -->
+  <g fill="#e4204b">
+    <path d="M472 197V541L392 702L276 594Z" />
+    <path d="M250 648L357 785L232 1044L0 1158Z" />
+  </g>
+  <g fill="#c41638">
+    <path d="M472 385V541L392 702L341 654Z" />
+    <path d="M307 724L357 785L232 1044L0 1158L173 990Z" />
+  </g>
+
+  <g fill="#f5cd73">
+    <path d="M664 197V541L744 702L860 594Z" />
+    <path d="M886 648L779 785L904 1044L1136 1158Z" />
+  </g>
+  <g fill="#d9aa53">
+    <path d="M664 385V541L744 702L795 654Z" />
+    <path d="M829 724L779 785L904 1044L1136 1158L963 990Z" />
+  </g>
+
+  <path
+    fill="#7d93aa"
+    d="M568 0L620 121V605L682 739L607 882L1035 492L690 921L785 1027L642 976L603 1024V1176L626 1216L568 1288L510 1216L533 1176V1024L494 976L351 1027L446 921L101 492L529 882L454 739L516 605V121Z"
+  />
+  <g fill="#dfe7ef">
+    <path d="M568 0V921L529 882L454 739L516 605V121Z" />
+    <path d="M101 492L529 882L568 921L607 882L1035 492L568 986Z" />
+    <path d="M568 1024V1288L510 1216L533 1176V1024Z" />
+    <path d="M446 921L468 946L351 1027Z" />
+    <path d="M690 921L668 946L785 1027Z" />
+  </g>
+
+  <path fill="#0cd199" d="M568 617L629 738L568 846L507 738Z" />
+  <path fill="#0deba3" d="M568 617V738H507Z" />
+  <path fill="#0bb78e" d="M568 738H629L568 846Z" />
+</svg>
