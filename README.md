@@ -139,12 +139,16 @@ npm install
 npm run dev            # start the dev server on http://localhost:5173
 npm test               # run the tests
 npm run test:tools     # run the tests of tools/
+npm run test:browser   # test a running Aegis in a real browser, see below
 npm run lint           # lint
 npm run format         # format with Prettier
 npm run generate:api   # after a change to docs/openapi.yaml: update the types
 ```
 
 In PowerShell on Windows, type `npm.cmd` if it refuses to run `npm`.
+
+The browser tests need an Aegis that is running with `docker compose up -d --wait --build`, and, once,
+`npx playwright install chromium`. They leave a few made-up agents behind.
 
 Open <http://localhost:5173> while the server and the simulator are running, to see the agents
 change. The development server passes requests for `/api` on to the backend.
@@ -173,8 +177,8 @@ The event log finds everything that was received in the last 30 days, by text (a
 ## Continuous integration
 
 Every pull request builds and tests both halves with GitHub Actions
-(`.github/workflows/ci.yml`). It also builds the container, starts it with Docker Compose and checks that
-the page loads and an event arrives. A separate, manually started workflow runs the same
+(`.github/workflows/ci.yml`). It also builds the container, starts it with Docker Compose and tests it in a
+real browser. A separate, manually started workflow runs the same
 checks on Windows and macOS, without the database tests.
 
 ## License
