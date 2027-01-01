@@ -70,5 +70,8 @@ for (const theme of ['Dark', 'Light']) {
 test('the names of agents are readable on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const name = page.getByRole('row').getByRole('button').first()
-  expect((await name.boundingBox())!.width).toBeGreaterThan(100)
+  // The board is built anew for the new size, so the first look can find nothing.
+  await expect
+    .poll(async () => (await name.boundingBox())?.width)
+    .toBeGreaterThan(100)
 })
