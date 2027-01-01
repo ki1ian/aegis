@@ -1,5 +1,6 @@
-# Publishes a version. Push a tag such as v1.0.0, and this runs all checks, builds the image for Intel
-# and Arm processors, puts it into GitHub's container registry and creates a release with notes.
+# Publishes a version. Push a tag such as v1.0.0, or create a release with that tag on GitHub, and this
+# runs all checks, builds the image for Intel and Arm processors, puts it into GitHub's container registry
+# and writes the notes of the release.
 #
 # Started by hand from the Actions tab, it does the same but publishes nothing. It also publishes
 # nothing as long as the repository is private.
@@ -57,6 +58,8 @@ jobs:
         run: |
           awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = $2 == version; next } found' CHANGELOG.md > notes.md
           grep -q . notes.md || { echo "::error::CHANGELOG.md says nothing about this version."; exit 1; }
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Aegis ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          # A tag that was made on the website already has a release.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then what=edit; else what=create; fi
+          gh release "$what" "$GITHUB_REF_NAME" --verify-tag --title "Aegis ${GITHUB_REF_NAME#v}" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
