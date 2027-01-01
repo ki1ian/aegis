@@ -45,7 +45,6 @@ describe('Shell', () => {
     [1024, 4, ['Profile', 'Telemetry']],
     [1023, 3, ['Map', 'Profile', 'Telemetry']],
     [640, 3, ['Map', 'Profile', 'Telemetry']],
-    [639, 2, ['Feed', 'Map', 'Profile', 'Telemetry']],
   ])('at %i px has %i panels and these tabs: %j', (width, count, expected) => {
     fakeWindow({ width })
     render(<Shell />)
@@ -82,10 +81,14 @@ describe('Shell', () => {
   )
 
   it('starts with what needs attention when there is one column', () => {
-    fakeWindow({ width: 390 })
+    fakeWindow({ width: 800 })
     render(<Shell />)
 
-    expect(panels()).toEqual(['Needs attention', 'Status board'])
+    expect(panels()).toEqual([
+      'Needs attention',
+      'Status board',
+      'Operations feed',
+    ])
   })
 
   it('changes with the window and keeps the chosen tab', () => {
@@ -93,8 +96,8 @@ describe('Shell', () => {
     const { unmount } = render(<Shell />)
     fireEvent.click(screen.getByRole('tab', { name: 'Telemetry' }))
 
-    window.resize(390)
-    expect(tabs()).toHaveLength(4)
+    window.resize(800)
+    expect(tabs()).toHaveLength(3)
     expect(selected()).toBe('Telemetry')
 
     window.resize(1440)
@@ -117,29 +120,25 @@ describe('Shell', () => {
   })
 
   it('opens the profile when someone wants to see an agent', () => {
-    fakeWindow({ width: 390 })
+    fakeWindow({ width: 800 })
     applySnapshot({ agents: [agent('a')], events: [event(1)] })
     render(<Shell />)
 
     act(() => selectAgent('a'))
-    expect(selected()).toBe('Feed')
+    expect(selected()).toBe('Map')
 
-    const line = within(screen.getByRole('tabpanel')).getByRole('button', {
-      name: 'A',
-    })
-    line.focus()
-    fireEvent.click(line)
+    const feed = screen.getByRole('region', { name: 'Operations feed' })
+    fireEvent.click(within(feed).getByRole('button', { name: 'A' }))
     expect(selected()).toBe('Profile')
-    expect(document.activeElement!.textContent).toBe('Profile')
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('A')
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Feed' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Telemetry' }))
     act(() => inspectAgent('a'))
     expect(selected()).toBe('Profile')
   })
 
   it('moves between the tabs with the keyboard', () => {
-    fakeWindow({ width: 390 })
+    fakeWindow({ width: 800 })
     render(<Shell />)
 
     function press(key: string) {
@@ -149,11 +148,11 @@ describe('Shell', () => {
     }
 
     screen.getByRole('tab', { selected: true }).focus()
-    expect(press('ArrowRight')).toBe('Map')
-    expect(press('ArrowLeft')).toBe('Feed')
+    expect(press('ArrowRight')).toBe('Profile')
+    expect(press('ArrowLeft')).toBe('Map')
     expect(press('ArrowLeft')).toBe('Telemetry')
-    expect(press('ArrowRight')).toBe('Feed')
+    expect(press('ArrowRight')).toBe('Map')
     expect(press('End')).toBe('Telemetry')
-    expect(press('Home')).toBe('Feed')
+    expect(press('Home')).toBe('Map')
   })
 })

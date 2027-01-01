@@ -13,6 +13,17 @@
 
 @media (width < 640px) {
   .footer {
+    /* Lies on the header, and can only be seen while someone types. */
+    position: absolute;
+    inset: 0 0 auto;
+    min-height: 3.5rem;
     padding-inline: 1rem;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .footer:focus-within {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

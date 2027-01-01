@@ -53,8 +53,10 @@ for (const { name, ...size } of SIZES) {
     await expectNoProblems(page)
     await page.keyboard.press('Escape')
 
-    await open(page, '/#map')
-    await expectNoProblems(page)
+    for (const address of ['/#map', '/#attention', '/#activity']) {
+      await open(page, address)
+      await expectNoProblems(page)
+    }
   })
 }
 

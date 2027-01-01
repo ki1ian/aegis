@@ -1,0 +1,44 @@
+.menu {
+  display: flex;
+  margin-right: -0.75rem;
+}
+
+.icon {
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The top layer knows nothing of the header, so the place is counted from the window. */
+.content {
+  inset: 3.5rem 0.5rem auto auto;
+  width: min(22rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 1rem;
+  background: var(--bar);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.content > * + * {
+  margin-top: 1rem;
+}
+
+.content fieldset > * {
+  flex: 1;
+}

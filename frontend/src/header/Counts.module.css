@@ -34,16 +34,3 @@
   min-width: 3ch;
   font: 600 1.375rem/1.2 var(--font-data);
 }
-
-@media (width < 640px) {
-  .counts {
-    order: 1;
-    width: 100%;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .count {
-    padding-left: 0.5rem;
-  }
-}
