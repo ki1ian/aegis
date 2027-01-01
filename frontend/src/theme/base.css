@@ -9,6 +9,11 @@
   box-sizing: border-box;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-soft) transparent;
+}
+
 /* The command bar covers the lower edge of the window. */
 html {
   scroll-padding-bottom: 4rem;
