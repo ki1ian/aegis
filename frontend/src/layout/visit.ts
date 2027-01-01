@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from 'react'
 import { create } from 'zustand'
-import type { ModuleId } from './layouts.ts'
+import { currentLayout, type ModuleId } from './layouts.ts'
 import { openPage } from './page.ts'
 
 interface Visit {
@@ -18,7 +18,7 @@ export function showPanel(panel: ModuleId) {
 
 /** Brings a panel into view and moves the keyboard into it. Only the map is on both pages. */
 export function goToPanel(panel: ModuleId) {
-  if (panel !== 'map') openPage('dashboard')
+  if (panel !== 'map' && currentLayout().name !== 'phone') openPage('dashboard')
   useVisit.setState({ panel, moveFocus: true })
 }
 

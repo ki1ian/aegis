@@ -94,7 +94,7 @@ describe('CommandBar', () => {
   })
 
   it('opens the profile of an agent, also when that is behind a tab', async () => {
-    fakeWindow({ width: 390 })
+    fakeWindow({ width: 800 })
     render(<Page />)
     act(() => field().focus())
     type('kes')

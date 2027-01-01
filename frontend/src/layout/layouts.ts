@@ -47,14 +47,15 @@ export const LAYOUTS: Layout[] = [
   {
     name: 'phone',
     minWidth: 0,
-    places: ['attention', 'board', 'tabs'],
-    tabs: ['feed', 'map', 'profile', 'telemetry'],
+    // One at a time, see PhoneShell.tsx.
+    places: ['board', 'attention', 'map', 'feed', 'telemetry', 'profile'],
+    tabs: [],
   },
 ]
 
 const query = ({ minWidth }: Layout) => matchMedia(`(min-width: ${minWidth}px)`)
 
-function currentLayout() {
+export function currentLayout() {
   return LAYOUTS.find((layout) => query(layout).matches) ?? LAYOUTS.at(-1)!
 }
 

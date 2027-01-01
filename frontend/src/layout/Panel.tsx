@@ -7,10 +7,15 @@ interface PanelProps {
   id: ModuleId
   title: string
   action?: ReactNode
+  /** Stands in front of the title. */
+  before?: ReactNode
+  /** Leaves the title to screen readers. */
+  isTitleHidden?: boolean
   children: ReactNode
 }
 
-export function Panel({ id, title, action, children }: PanelProps) {
+export function Panel(props: PanelProps) {
+  const { id, title, action, before, isTitleHidden, children } = props
   const titleId = useId()
   const panel = useRef<HTMLElement>(null)
   useVisits([id], (_, moveFocus) => {
@@ -28,7 +33,8 @@ export function Panel({ id, title, action, children }: PanelProps) {
       className={styles.panel}
       style={{ gridArea: id }}
     >
-      <div className={styles.title}>
+      <div className={isTitleHidden ? 'spoken' : styles.title}>
+        {before}
         <h2 id={titleId}>{title}</h2>
         {action}
       </div>

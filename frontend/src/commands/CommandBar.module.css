@@ -90,6 +90,18 @@
   }
 }
 
+@media (width < 640px) {
+  .bar {
+    max-width: none;
+  }
+
+  /* The bar is at the top there. */
+  .results {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+}
+
 .note:empty {
   display: none;
 }

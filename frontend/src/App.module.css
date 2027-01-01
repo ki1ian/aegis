@@ -64,13 +64,41 @@
   font: 500 0.9375rem/1 var(--font-data);
 }
 
+/* A phone shows the time itself, and the counts are in the menu. */
 @media (width < 640px) {
-  /* A phone shows the time itself. */
+  .page {
+    position: relative;
+  }
+
+  /* "dvh" leaves out the bars of the browser. */
+  .page:has([data-layout='phone']) {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .header {
+    flex: none;
+    gap: 0 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 1rem;
+  }
+
+  .name {
+    margin-right: auto;
+    font-size: 1.25rem;
+  }
+
+  .status {
+    margin-left: 0;
+  }
+
   .clock {
     display: none;
   }
 
-  .header {
-    padding-inline: 1rem;
+  .status[data-connection='lost'] {
+    order: 1;
+    width: 100%;
+    padding-bottom: 0.25rem;
   }
 }

@@ -1,5 +1,4 @@
 import {
-  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -19,6 +18,9 @@ import { findAgents, matches } from './search.ts'
 
 /** More would hide the rest of the page, and typing one more letter is quicker than scrolling. */
 const MAX_AGENTS = 6
+
+/** There is only one, so a label elsewhere on the page can lead to it. */
+export const COMMAND_FIELD = 'find'
 
 export interface Command {
   name: string
@@ -45,7 +47,7 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
   const [marked, setMarked] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const cameFrom = useRef<Element | null>(null)
-  const id = useId()
+  const id = COMMAND_FIELD
   useImperativeHandle(ref, () => ({ focus: () => input.current!.focus() }), [])
 
   const found = isOpen ? findAgents(agents, typed) : []
