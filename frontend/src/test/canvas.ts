@@ -8,7 +8,6 @@ import { vi } from 'vitest'
 export function fakeCanvas({ width = 800, height = 400 } = {}) {
   let frames: FrameRequestCallback[] = []
   let words: { text: string; x: number; y: number }[] = []
-  /** Everything else that a map draws leaves no traces here. */
   const nothing = () => {}
 
   const context = {
@@ -45,12 +44,10 @@ export function fakeCanvas({ width = 800, height = 400 } = {}) {
   }
 
   return {
-    /** The words on the picture, in the order in which they got their places. */
     words() {
       draw()
       return words.map(({ text }) => text)
     },
-    /** The middle of a word on the picture. */
     find(text: string) {
       draw()
       const word = words.find((one) => one.text === text)

@@ -6,7 +6,6 @@ import java.util.UUID;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
-/** An event as the API shows it. */
 @JsonNaming(SnakeCaseStrategy.class)
 public record StoredEvent(
     long id,

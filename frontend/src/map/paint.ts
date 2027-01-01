@@ -18,7 +18,6 @@ export interface Scene {
   stars: Map<string, Star>
   agents: Record<string, Agent>
   selected: string | null
-  /** The squad and the agent under the pointer. */
   hovered: Cluster | undefined
   pointed: string | undefined
   /** Free space at the upper edge, where other things lie on the map. */
@@ -26,7 +25,6 @@ export interface Scene {
   now: number
 }
 
-/** The colors and fonts of the theme. */
 interface Look {
   text: string
   soft: string
@@ -58,7 +56,6 @@ function readLook(element: Element): Look {
   }
 }
 
-/** Draws the part of the map that the camera sees. */
 export function paint(
   context: CanvasRenderingContext2D,
   scene: Scene,
@@ -116,7 +113,6 @@ export function paint(
       context.globalAlpha = isMine ? 1 : 0.6
       context.strokeStyle = look.states[state]
       context.lineWidth = isMine ? 2.5 : Math.min(1.5, scale / 12)
-      // Nothing comes through these any more.
       const isCut = state === 'lost_signal' || state === 'offline'
       context.setLineDash(isCut ? [3, 4] : [])
       context.beginPath()
@@ -152,7 +148,7 @@ export function paint(
   }
   context.globalAlpha = 1
 
-  // Words never cover each other. The first ones get the space, so the most important come first.
+  // Labels never overlap. The first ones get the space, so the most important come first.
   const isWanted = ({ key }: Agent) => key === selected || key === pointed
   named.sort(
     ({ agent: a }, { agent: b }) =>
@@ -300,7 +296,7 @@ function paintGlow(
   context.drawImage(glow, x - radius, y - radius, 2 * radius, 2 * radius)
 }
 
-/** Far away and always in the same places, so it moves less than the agents. This gives depth. */
+/** Parallax: the background moves less than the agents. */
 const DUST = Array.from({ length: 260 }, (_, i) => ({
   x: (i * 0.754877) % 1,
   y: (i * 0.56984) % 1,
@@ -388,7 +384,6 @@ function paintSign(
   context.restore()
 }
 
-/** The four corners around the selected agent. */
 function paintReticle(
   context: CanvasRenderingContext2D,
   look: Look,

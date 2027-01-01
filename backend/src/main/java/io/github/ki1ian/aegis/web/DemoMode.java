@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * Makes the server safe to show to everyone: visitors can look at everything and change nothing.
+ * Makes a public server read-only.
  *
- * <p>Events are still taken, because the made-up agents have to come from somewhere. They need the
- * key as always, which only the simulator next to the server has.
+ * <p>Events are still accepted from a sender with the key, which is the simulator next to the
+ * server.
  */
 @Component
 class DemoMode implements HandlerInterceptor {

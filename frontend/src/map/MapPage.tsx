@@ -3,7 +3,6 @@ import { closeLargeMap, focusInside, useVisits } from '../layout/visit.ts'
 import styles from './MapPage.module.css'
 import { NetworkMap } from './NetworkMap.tsx'
 
-/** The map alone, as large as the window allows. */
 export function MapPage() {
   const titleId = useId()
   const page = useRef<HTMLElement>(null)

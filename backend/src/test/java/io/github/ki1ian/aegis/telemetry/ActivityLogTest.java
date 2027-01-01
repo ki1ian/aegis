@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** How much of the time between 10:00 and 10:15 an agent was active. */
 class ActivityLogTest {
 
   private final AgentDirectory agents = mock();

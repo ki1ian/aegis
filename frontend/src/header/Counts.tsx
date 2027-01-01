@@ -3,7 +3,6 @@ import { needsAttention } from '../agents/states.ts'
 import { useLive } from '../live/store.ts'
 import styles from './Counts.module.css'
 
-/** How the whole fleet is doing, in four numbers. */
 export function Counts() {
   const counts = useLive(
     useShallow(({ agents }) => {

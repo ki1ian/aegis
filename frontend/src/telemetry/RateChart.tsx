@@ -4,7 +4,6 @@ import { roundTop } from './scale.ts'
 import { describeMinute } from './words.ts'
 
 export interface RateProps {
-  /** Events in each minute, oldest first. */
   minutes: number[]
 }
 

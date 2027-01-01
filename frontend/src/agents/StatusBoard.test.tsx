@@ -206,7 +206,6 @@ describe('StatusBoard', () => {
     expect(press('ArrowDown')).toBe('▸1 earlier session')
     const fold = document.activeElement as HTMLElement
     expect(fold.tabIndex).toBe(0)
-    // Enter on a button is a click.
     fireEvent.click(fold)
     expect(document.activeElement!.textContent).toBe('▾1 earlier session')
     expect(press('ArrowDown')).toBe('B')

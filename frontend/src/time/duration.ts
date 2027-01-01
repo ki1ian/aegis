@@ -1,6 +1,6 @@
 /** How long ago something was, such as "42 s", "7 min", "2 h 05 min" or "3 d 4 h". */
 export function timeSince(time: string, now: number) {
-  // The clocks of two computers differ a little, and nothing happened in the future.
+  // The clocks of two computers differ a little, so the result can be negative.
   const seconds = Math.max(0, Math.floor((now - Date.parse(time)) / 1000))
   if (seconds < 60) return `${seconds} s`
 

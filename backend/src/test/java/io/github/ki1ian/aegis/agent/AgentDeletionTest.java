@@ -26,7 +26,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Deleting agents by hand, from the request to the database. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)

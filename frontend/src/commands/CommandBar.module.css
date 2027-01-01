@@ -82,7 +82,7 @@
   color: var(--text-soft);
 }
 
-/* Large enough for a finger */
+/* Touch target size */
 @media (width < 1024px) {
   .input {
     height: 2.75rem;

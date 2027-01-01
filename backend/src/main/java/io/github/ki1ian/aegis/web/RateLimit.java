@@ -4,12 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-/**
- * Allows a steady number of requests per second, and short bursts above it.
- *
- * <p>Think of a bucket of permits. Each request takes one, and the bucket is refilled at a steady
- * pace until it is full.
- */
+/** A token bucket: allows a steady number of requests per second, and short bursts above it. */
 class RateLimit {
 
   /** A full bucket lasts for this many seconds of the steady number. */

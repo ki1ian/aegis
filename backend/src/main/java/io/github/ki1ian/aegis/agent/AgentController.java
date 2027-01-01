@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** What the dashboard asks about agents. */
 @RestController
 @RequestMapping("/api/v1/agents")
 class AgentController {
@@ -72,7 +71,7 @@ class AgentController {
       description = "The name is empty, too long or has control characters")
   @PutMapping("/{key}/name")
   AgentView rename(@PathVariable String key, @Valid @RequestBody NewName newName) {
-    one(key); // Refuses a key that no agent has.
+    one(key);
     agents.rename(key, newName.name().strip());
     return one(key);
   }

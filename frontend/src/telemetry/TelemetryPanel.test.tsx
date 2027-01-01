@@ -23,7 +23,6 @@ function Page() {
   return <TelemetryPanel />
 }
 
-/** Lets time pass, and the answers that are due arrive. */
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
 const connect = () => act(() => applySnapshot({ agents: [], events: [] }))
 const readout = (name: string) =>

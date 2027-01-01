@@ -17,7 +17,7 @@ resource "aws_instance" "server" {
 
   vpc_security_group_ids = [aws_security_group.server.id]
 
-  # Slower after a long time of hard work, instead of costing more.
+  # Throttles after long load instead of costing more.
   credit_specification {
     cpu_credits = "standard"
   }

@@ -117,7 +117,6 @@
   min-width: 0;
 }
 
-/* The corner that ties a sub-agent to the line above */
 .callsign[data-sub]::before {
   content: '';
   position: absolute;
@@ -156,7 +155,6 @@
   text-align: right;
 }
 
-/* The load as a bar below the number, to compare agents at a glance */
 .agent .load::after {
   content: '';
   display: block;

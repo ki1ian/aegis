@@ -8,7 +8,7 @@ interface Handlers {
   onClick: (pixel: Point) => void
 }
 
-/** A hand is never completely still. Less than this many pixels is a click, not a drag. */
+/** A movement below this many pixels is a click, not a drag. */
 const STILL = 6
 
 /** Lets people move the map with a mouse or with their fingers. */

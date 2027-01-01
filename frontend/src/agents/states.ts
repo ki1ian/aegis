@@ -1,6 +1,6 @@
 import type { AgentState } from '../api/types.ts'
 
-/** Every state has a sign and a word, so that nobody has to rely on colors. */
+/** Every state has a sign and a word, so that color is never the only cue. */
 export const STATES: Record<AgentState, { glyph: string; label: string }> = {
   active: { glyph: '●', label: 'Active' },
   idle: { glyph: '◇', label: 'Idle' },

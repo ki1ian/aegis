@@ -5,9 +5,7 @@ import { readSaved, save } from '../storage.ts'
 export interface Shortcut {
   /** The keys as the browser calls them, letters in lower case. */
   keys: string[]
-  /** What is printed on the keys. */
   shown: string[]
-  /** What it does, in a word or two. */
   does: string
   /** Left out if the browser does this by itself. Returns false if the key was not meant for it. */
   run?: () => void | false

@@ -50,7 +50,6 @@ export function StarMap({ galaxy, agents, left, isLarge }: StarMapProps) {
 
   const canvas = useRef<HTMLCanvasElement>(null)
   const camera = useCamera(canvas, galaxy.box, (context, view, size) => {
-    // The way back to the whole fleet lies on the map as soon as there is one.
     const top = camera.isWhole ? 4 : 60
     paint(
       context,
@@ -254,7 +253,6 @@ interface NextButtonProps {
   onChoose: (key: string) => void
 }
 
-/** Goes through everyone who needs a person, in the order of the attention list. */
 function NextButton({ agents, selected, onChoose }: NextButtonProps) {
   const waiting = attentionList(Object.values(agents))
   if (waiting.length === 0) return null

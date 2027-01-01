@@ -55,7 +55,6 @@ class ApiErrors extends ResponseEntityExceptionHandler {
     return invalidEvent(List.of(new FieldProblem(e.field(), e.getMessage())));
   }
 
-  /** One or more fields failed the checks written on {@code EventRequest}. */
   @Override
   protected ResponseEntity<Object> handleMethodArgumentNotValid(
       MethodArgumentNotValidException e,
@@ -69,7 +68,6 @@ class ApiErrors extends ResponseEntityExceptionHandler {
     return ResponseEntity.badRequest().body(invalidEvent(problems));
   }
 
-  /** The body is not JSON, or a field holds the wrong kind of value. */
   @Override
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
       HttpMessageNotReadableException e,

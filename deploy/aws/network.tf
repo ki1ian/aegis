@@ -2,7 +2,7 @@
 
 resource "aws_vpc" "demo" {
   cidr_block = "10.0.0.0/24"
-  # CloudFront wants a name for the server, not only a number.
+  # CloudFront needs a host name for its origin.
   enable_dns_hostnames = true
   tags                 = { Name = "aegis-demo" }
 }

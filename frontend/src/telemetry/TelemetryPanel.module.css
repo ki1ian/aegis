@@ -19,7 +19,6 @@
   gap: 0.5rem;
 }
 
-/* The dots that lead from a name to its number */
 .readouts dt {
   display: flex;
   flex: 1;

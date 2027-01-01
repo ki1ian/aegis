@@ -61,7 +61,6 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
       ),
       run: () => {
         selectAgent(agent.key)
-        // Whoever looks at the large map wants to see the agent there.
         goToPanel(currentPage() === 'map' ? 'map' : 'profile')
       },
     })),

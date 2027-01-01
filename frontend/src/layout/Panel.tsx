@@ -10,7 +10,6 @@ interface PanelProps {
   children: ReactNode
 }
 
-/** A module in a place of its own. */
 export function Panel({ id, title, action, children }: PanelProps) {
   const titleId = useId()
   const panel = useRef<HTMLElement>(null)

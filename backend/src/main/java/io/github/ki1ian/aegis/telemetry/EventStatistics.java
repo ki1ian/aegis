@@ -10,7 +10,6 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Counts what agents reported in the last minutes. */
 @Repository
 class EventStatistics {
 
@@ -50,7 +49,6 @@ class EventStatistics {
         .list();
   }
 
-  /** How many events came in each of the minutes before the end, oldest first. */
   List<Integer> eventsByMinute(Instant end, int minutes) {
     List<Integer> counts = new ArrayList<>(Collections.nCopies(minutes, 0));
     jdbc.sql(

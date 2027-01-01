@@ -27,7 +27,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reading the event log in pages. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)

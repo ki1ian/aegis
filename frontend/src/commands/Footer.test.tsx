@@ -48,7 +48,6 @@ const hints = () =>
   within(screen.getByRole('list', { name: 'Keyboard shortcuts' }))
     .getAllByRole('listitem')
     .map((item) => item.textContent)
-/** The title of the panel or tab that has the focus. */
 const focusedPanel = () => {
   const element = document.activeElement!.closest(
     'section[aria-labelledby], [role=tabpanel]',
@@ -153,7 +152,6 @@ describe('CommandBar', () => {
     act(() => field().focus())
     type('tern')
 
-    // Six agents, and the search for events
     expect(options()).toHaveLength(7)
     expect(screen.getByText(/^3 more agents/)).toBeTruthy()
   })

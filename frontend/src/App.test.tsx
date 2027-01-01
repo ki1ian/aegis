@@ -46,7 +46,6 @@ class FakeEventSource extends EventTarget {
   }
 }
 
-/** Answers what the page asks for besides the live stream. */
 function serverThatIs(about: { demo: boolean }) {
   return async (path: string) =>
     Response.json(path === '/api/v1/about' ? about : telemetry())
@@ -91,7 +90,6 @@ describe('App', () => {
     await act(async () => {})
     expect(screen.queryByText(/made up/)).toBeNull()
 
-    // The server comes back as a demo.
     vi.stubGlobal('fetch', serverThatIs({ demo: true }))
     FakeEventSource.current.fail(0)
     FakeEventSource.current.send('snapshot', {})

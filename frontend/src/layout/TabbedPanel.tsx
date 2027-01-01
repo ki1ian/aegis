@@ -6,7 +6,6 @@ import panelStyles from './Panel.module.css'
 import styles from './TabbedPanel.module.css'
 import { focusInside, useVisits } from './visit.ts'
 
-/** Several modules that share one place. The tabs take the place of the title. */
 export function TabbedPanel({ ids }: { ids: ModuleId[] }) {
   const prefix = useId()
   const [chosen, setChosen] = useState<ModuleId>()

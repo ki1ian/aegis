@@ -24,7 +24,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What a visitor of the public demo can do, and what only the simulator can. */
 @SpringBootTest(properties = "demo=true")
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)

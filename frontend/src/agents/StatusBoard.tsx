@@ -37,7 +37,6 @@ const LINE = 2.75
 /** How often to look for agents that can be folded away, in milliseconds. */
 const FOLD_EVERY = 10_000
 
-/** All agents by squad, with what they are doing. */
 export function StatusBoard() {
   const agentsByKey = useLive((live) => live.agents)
   const isLive = useLive((live) => live.connection === 'live')
@@ -63,7 +62,6 @@ export function StatusBoard() {
 
 interface BoardProps {
   rows: BoardRow[]
-  /** Folds or unfolds the agents behind a line. */
   toggle: (id: string) => void
 }
 

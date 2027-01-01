@@ -23,7 +23,7 @@ export interface Layout {
 
 /**
  * How the page is arranged, from the widest window to the narrowest. The less space there is, the
- * more modules move into the tabs. What needs a person's attention never does.
+ * more modules move into the tabs, except for "Needs attention".
  */
 export const LAYOUTS: Layout[] = [
   {

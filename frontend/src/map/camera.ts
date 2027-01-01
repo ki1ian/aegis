@@ -9,7 +9,6 @@ export interface Camera extends Point {
   scale: number
 }
 
-/** The window onto the map, in pixels. */
 export interface Size {
   width: number
   height: number
@@ -28,7 +27,6 @@ const MAX_WHOLE_SCALE = 110
 /** Free space around the whole fleet, in pixels. The names of the squads stand above them. */
 const MARGIN = { side: 12, top: 48, bottom: 12 }
 
-/** Shows the whole fleet. */
 export function wholeFleet(box: Box, { width, height }: Size): Camera {
   const { side, top, bottom } = MARGIN
   const scale = Math.min(
@@ -43,10 +41,7 @@ export function wholeFleet(box: Box, { width, height }: Size): Camera {
   }
 }
 
-/**
- * The closest allowed view. Nobody can zoom out further than the whole fleet or move away from it,
- * so the map never gets lost.
- */
+/** Limits a view to the whole fleet, so that the map never gets lost. */
 export function limit(camera: Camera, box: Box, size: Size): Camera {
   const whole = wholeFleet(box, size)
   const scale = clamp(camera.scale, whole.scale, MAX_SCALE)
@@ -95,8 +90,8 @@ export function zoomAt(
 }
 
 /**
- * The way from one view to another, for a progress from 0 to 1. A long way goes up first and then
- * down again, so that people see where they are going.
+ * The view between two others, for a progress from 0 to 1. A long way zooms out and in again, so
+ * that people see where they are going.
  */
 export function flight(from: Camera, to: Camera, size: Size) {
   const distance =
@@ -107,7 +102,6 @@ export function flight(from: Camera, to: Camera, size: Size) {
 
   return (progress: number): Camera => {
     if (progress >= 1) return to
-    // Starts and ends slowly
     const part =
       progress < 0.5 ? 4 * progress ** 3 : 1 - (2 - 2 * progress) ** 3 / 2
     const between = (a: number, b: number) => a + (b - a) * part

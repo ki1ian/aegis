@@ -17,7 +17,7 @@ import { KINDS, NO_FILTER, TIMES, type Filter } from './filter.ts'
 import { closeEventLog, useOpenLog } from './open.ts'
 import { useEventSearch } from './useEventSearch.ts'
 
-/** A window over the page to search everything that ever happened. */
+/** Searches the whole event log on the server. */
 export function EventLog() {
   const { isOpen, text } = useOpenLog()
   return isOpen && <OpenLog text={text} />

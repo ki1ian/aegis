@@ -10,7 +10,6 @@ export function describeToolTime(ms: number | null) {
   return `${Math.floor(seconds / 60)} min ${rest} s`
 }
 
-/** The minute that began this many minutes ago. */
 export function describeMinute(minutesAgo: number) {
   return minutesAgo === 1
     ? 'Last minute'

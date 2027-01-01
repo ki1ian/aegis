@@ -2,7 +2,6 @@ import { create } from 'zustand'
 
 interface OpenLog {
   isOpen: boolean
-  /** What to look for right away. */
   text: string
 }
 

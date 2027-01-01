@@ -21,7 +21,6 @@ interface FooterProps {
   chooseTheme: (theme: Theme) => void
 }
 
-/** What the keyboard can do: a bar to find things, and the shortcuts. */
 export function Footer({ theme, chooseTheme }: FooterProps) {
   const lettersOn = useLetterKeys((letters) => letters.on)
   const isLargeMap = usePage() === 'map'

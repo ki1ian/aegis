@@ -1,6 +1,5 @@
 import type { StoredEvent } from '../api/types.ts'
 
-/** An event of agent "a". */
 export function event(
   id: number,
   changes: Partial<StoredEvent> = {},

@@ -6,9 +6,8 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Starts a temporary PostgreSQL in Docker for a test and points the application at it.
- *
- * <p>Use the same image as {@code compose.yaml}, so tests run against the database people run.
+ * Starts a temporary PostgreSQL in Docker for a test and points the application at it. Keep the
+ * image the same as in {@code compose.yaml}.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestDatabase {

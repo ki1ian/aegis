@@ -21,7 +21,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Weeks pass, and what is old disappears. Uses the real time to keep events, 30 days. */
+/** Uses the retention from {@code application.properties}, 30 days. */
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")

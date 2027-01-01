@@ -13,7 +13,7 @@ interface DeleteAgentProps {
   onClose: () => void
 }
 
-/** Asks again before an agent is deleted, because nobody can bring it back. */
+/** Asks for confirmation, because a deletion cannot be undone. */
 export function DeleteAgent({ agent, subAgents, onClose }: DeleteAgentProps) {
   const [status, setStatus] = useState<'asking' | 'deleting' | 'failed'>(
     'asking',
@@ -21,7 +21,7 @@ export function DeleteAgent({ agent, subAgents, onClose }: DeleteAgentProps) {
   const cancel = useRef<HTMLButtonElement>(null)
   const id = useId()
 
-  // Not on the button that deletes, so that pressing Enter twice does no harm.
+  // The focus starts on "Cancel", so that pressing Enter twice does no harm.
   useEffect(() => cancel.current!.focus(), [])
 
   async function deleteForGood() {

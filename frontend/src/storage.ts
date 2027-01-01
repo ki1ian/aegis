@@ -12,7 +12,5 @@ export function readSaved(key: string) {
 export function save(key: string, value: string) {
   try {
     localStorage.setItem(key, value)
-  } catch {
-    // Nothing to do, see above.
-  }
+  } catch {}
 }

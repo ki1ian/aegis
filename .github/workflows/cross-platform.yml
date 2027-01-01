@@ -1,6 +1,6 @@
 # Runs the same checks on Windows and macOS. Started by hand from the Actions tab,
 # because macOS and Windows runners use more of the free CI minutes on private repositories.
-# Database tests are left out here: these runners cannot start Linux containers. The main CI
+# Database tests are left out here, because these runners cannot start Linux containers. The main CI
 # workflow runs them on every pull request.
 name: Cross-platform check
 

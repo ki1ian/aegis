@@ -10,7 +10,6 @@ const NORMAL = {
   interrupt: 0.05,
   crash: 0,
 }
-/** For visitors who only stay a moment: a bit of everything, and most agents busy. */
 const DEMO = {
   toolError: 0.08,
   question: 0.05,

@@ -1,5 +1,3 @@
-/** What the messages of all agent tools have in common. */
-
 /**
  * Turns a message into the parts of an Aegis event, or into null if there is nothing to report.
  *

@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
-/** Writes events to the {@code events} table. */
 @Repository
 public class EventStore {
 
@@ -75,7 +74,6 @@ public class EventStore {
         .update();
   }
 
-  /** Deletes everything these agents ever reported. */
   public void deleteOf(List<String> agentKeys) {
     jdbc.sql("DELETE FROM events WHERE agent_key IN (:keys)").param("keys", agentKeys).update();
   }

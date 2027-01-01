@@ -3,7 +3,6 @@ import type { Agent } from '../api/types.ts'
 import { agent } from '../test/agent.ts'
 import { galaxyOf } from './galaxy.ts'
 
-/** Agents that appeared one after the other. */
 function fleet(...squads: [name: string | null, count: number][]) {
   let second = 0
   return squads.flatMap(([squad, count]) =>

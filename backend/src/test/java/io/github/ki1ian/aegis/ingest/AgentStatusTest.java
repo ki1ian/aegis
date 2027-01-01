@@ -164,7 +164,6 @@ class AgentStatusTest {
 
     assertState("test:1:a", "offline", "21:00:00");
     assertThat(time("test:1:a", "last_event_at")).isEqualTo(clock.instant());
-    // A second late one meets the same rule.
     send("test:1:a", "tool.finished");
     assertState("test:1:a", "offline", "21:00:00");
 
@@ -217,7 +216,6 @@ class AgentStatusTest {
     send("test:1", "agent.started");
     assertState("test:1", "idle", "21:01:00");
 
-    // It is open again, so its sub-agent counts again.
     at("21:02:00");
     sendAs(new EventRequest.Agent("test:1:a", null, null, null, "test:1"), "task.started");
     assertThat(time("test:1", "last_event_at")).isEqualTo(clock.instant());
@@ -232,7 +230,6 @@ class AgentStatusTest {
     assertThat(jdbc.sql("SELECT type FROM events").query(String.class).list())
         .containsExactly("agent.stopped");
 
-    // It can still be opened again and do something.
     send("test:1", "agent.started");
     assertThat(agentKeys()).containsExactly("test:1");
   }
@@ -311,7 +308,6 @@ class AgentStatusTest {
   void aResumedSessionDoesNotShareItsNameWithANewerOne() {
     send("test:1", "agent.started");
     send("test:1", "agent.stopped");
-    // Both keys lead to the same place in the list of names.
     String other =
         IntStream.range(0, 1000)
             .mapToObj(i -> "other:" + i)

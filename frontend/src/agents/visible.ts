@@ -4,8 +4,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 const SPARE = 8
 
 /**
- * Which lines of a long list can be seen, as the first and the last index. Only these are drawn: a
- * browser gets slow when it has to keep thousands of lines up to date that nobody sees.
+ * The first and the last index of the visible lines. Drawing only these keeps long lists fast.
  *
  * @param scroller the element that scrolls
  * @param lineHeight the height of every line in rem

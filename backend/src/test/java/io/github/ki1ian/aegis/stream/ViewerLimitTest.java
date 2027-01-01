@@ -18,7 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 
-/** The live stream only has room for so many pages. */
 @SpringBootTest(
     webEnvironment = WebEnvironment.RANDOM_PORT,
     properties = "live-stream.max-viewers=2")
@@ -51,11 +50,10 @@ class ViewerLimitTest {
     full.add(first);
     first.close();
 
-    full.add(new Viewer()); // Would be refused if the first one still counted.
+    full.add(new Viewer());
   }
 
   private HttpResponse<InputStream> open(HttpClient client) throws Exception {
-    // The header that browsers send for a live stream.
     var request =
         HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/stream"))
             .header("Accept", "text/event-stream")
