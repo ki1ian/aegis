@@ -126,3 +126,17 @@ test('the chosen theme is still there after a reload', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked()
 })
+
+test('the telemetry fits without scrolling in a window of usual height', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 880 })
+  const hidden = await page
+    .getByRole('region', { name: 'Telemetry' })
+    .getByText('Events per minute as a table')
+    .evaluate((summary) => {
+      const body = summary.closest('section')!.lastElementChild!
+      return body.scrollHeight - body.clientHeight
+    })
+  expect(hidden, 'pixels to scroll').toBe(0)
+})

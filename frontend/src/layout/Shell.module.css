@@ -12,9 +12,12 @@
  */
 .shell[data-layout='full'],
 .shell[data-layout='columns'] {
-  grid-template-rows: minmax(18rem, 5fr) minmax(14rem, 4fr) minmax(12rem, 4fr);
+  grid-template-rows:
+    minmax(16.5rem, 5fr)
+    minmax(13rem, 4fr)
+    minmax(15.5rem, 4fr);
   /* The smallest height of the rows, the gaps between them and the padding */
-  min-height: calc(18rem + 14rem + 12rem + 2 * 1rem + 2.5rem);
+  min-height: calc(16.5rem + 13rem + 15.5rem + 2 * 1rem + 2.5rem);
 }
 
 .shell[data-layout='full'] {

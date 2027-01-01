@@ -5,7 +5,7 @@
 .map {
   position: relative;
   flex: 1;
-  min-height: var(--map-height, 15rem);
+  min-height: var(--map-height, 13.5rem);
   overflow: hidden;
   container-type: inline-size;
   /* A drawing keeps its colors in a high contrast mode, so what lies on it has to as well. */
