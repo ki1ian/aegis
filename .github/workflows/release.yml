@@ -53,6 +53,10 @@ jobs:
           labels: ${{ steps.names.outputs.labels }}
       - name: Create the release
         if: env.PUBLISH == 'true'
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+        # The notes are the part of CHANGELOG.md about this version.
+        run: |
+          awk -v version="${GITHUB_REF_NAME#v}" '/^## / { found = $2 == version; next } found' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "::error::CHANGELOG.md says nothing about this version."; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Aegis ${GITHUB_REF_NAME#v}" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}

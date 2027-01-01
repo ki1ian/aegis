@@ -1,5 +1,5 @@
 # Builds Aegis as one image: the server, which also delivers the page.
-# "docker compose up" uses it. Nothing but Docker has to be installed.
+# "docker compose up --build" uses it. Nothing but Docker has to be installed.
 
 # 1. The page
 FROM --platform=$BUILDPLATFORM node:26-alpine AS page

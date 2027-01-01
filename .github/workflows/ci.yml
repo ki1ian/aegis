@@ -67,7 +67,8 @@ jobs:
         run: |
           sed -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 16)/" \
               -e "s/^API_KEY=.*/API_KEY=$(openssl rand -hex 16)/" .env.example > .env
-      - run: docker compose up -d --wait --wait-timeout 180
+      # Without --build, this would test the version that is already published.
+      - run: docker compose up -d --build --wait --wait-timeout 180
       - name: Browser tests
         working-directory: frontend
         run: |

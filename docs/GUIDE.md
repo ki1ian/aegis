@@ -69,7 +69,7 @@ The settings are in `.env`. `.env.example` explains each of them, for example ho
 when a silent agent counts as lost. After a change, run the start command again:
 
 ```bash
-docker compose up -d --wait --build
+docker compose up -d --wait
 ```
 
 If port 8080 or 5432 is taken, change `SERVER_PORT` or `DB_PORT` there.
@@ -80,7 +80,8 @@ Your data is kept.
 
 ```bash
 git pull
-docker compose up -d --wait --build
+docker compose pull
+docker compose up -d --wait
 ```
 
 ## Remove

@@ -13,7 +13,7 @@
 
   <groupId>io.github.ki1ian</groupId>
   <artifactId>aegis-backend</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <name>aegis-backend</name>
   <description>Event ingestion and live state for the agent dashboard</description>
 

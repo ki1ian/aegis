@@ -43,10 +43,10 @@ BIOS or UEFI settings.
 3. In the folder of the repository, run:
 
    ```bash
-   docker compose up -d --wait --build
+   docker compose up -d --wait
    ```
 
-   The first time takes a few minutes. It is ready when both containers are `Healthy`.
+   The first time, this downloads Aegis and its database. It is ready when both containers are `Healthy`.
 
 4. Open <http://localhost:8080>.
 5. Connect your agents. This needs [Node.js 26](https://nodejs.org/):
@@ -98,8 +98,8 @@ The log is the source of truth, and every state can be rebuilt from it.
 
 ## Status
 
-Version 1.0 is almost done. After that, the project is complete and only gets fixes and updates of what it
-is built with.
+Version 1.0 has everything that Aegis was meant to do, so the project is complete. From here on, it only
+gets fixes and updates of what it is built with. [CHANGELOG.md](CHANGELOG.md) lists them.
 
 ## License
 
