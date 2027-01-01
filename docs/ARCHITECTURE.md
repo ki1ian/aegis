@@ -224,5 +224,3 @@ Three tables, created by the numbered migration files in
 Two clocks are stored for every event. `occurred_at` comes from the sender and is only
 displayed. `received_at` comes from the server and drives the timers, so a machine with a
 wrong clock cannot confuse an agent's state.
-
-This document grows as the components are built.
