@@ -8,6 +8,8 @@
   min-height: var(--map-height, 15rem);
   overflow: hidden;
   container-type: inline-size;
+  /* A drawing keeps its colors in a high contrast mode, so what lies on it has to as well. */
+  forced-color-adjust: none;
 }
 
 .sky {
@@ -35,15 +37,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.spoken {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Whatever lies on the map lets clicks through, apart from its buttons. */

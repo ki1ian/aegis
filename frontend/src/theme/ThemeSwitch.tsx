@@ -9,7 +9,7 @@ interface ThemeSwitchProps {
 export function ThemeSwitch({ theme, chooseTheme }: ThemeSwitchProps) {
   return (
     <fieldset className={styles.switch}>
-      <legend className={styles.legend}>Theme</legend>
+      <legend className="spoken">Theme</legend>
       {THEMES.map((option) => (
         <label key={option} className={styles.option}>
           <input

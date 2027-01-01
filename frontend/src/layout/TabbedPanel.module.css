@@ -27,6 +27,12 @@
   box-shadow: inset 0 3px 0 var(--active);
 }
 
+@media (forced-colors: active) {
+  .tab[aria-selected='true'] {
+    border-top: 3px solid Highlight;
+  }
+}
+
 /* The row of tabs cuts off what is outside of it, so the focus ring goes inside. */
 .tab:focus-visible {
   outline-offset: -3px;

@@ -184,7 +184,7 @@ export function StarMap({ galaxy, agents, left, isLarge }: StarMapProps) {
             aria-selected="true"
             aria-setsize={list.length}
             aria-posinset={list.indexOf(star) + 1}
-            className={styles.spoken}
+            className="spoken"
           >
             {describe(agent, agents)}
           </div>

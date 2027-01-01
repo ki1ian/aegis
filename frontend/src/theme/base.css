@@ -37,6 +37,16 @@ p {
   display: none !important;
 }
 
+/* For screen readers only */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* These can use another palette than the page, so they set their own text color. */
 [data-surface='panel'],
 [data-surface='map'] {
