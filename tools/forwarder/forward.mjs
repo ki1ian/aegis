@@ -29,7 +29,7 @@ try {
     })
   }
 } catch {
-  // Watching the agent must never get in its way.
+  // Failures are ignored on purpose: Aegis must never disturb the agent.
 }
 
 async function send(event) {

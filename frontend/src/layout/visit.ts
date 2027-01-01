@@ -22,7 +22,6 @@ export function goToPanel(panel: ModuleId) {
   useVisit.setState({ panel, moveFocus: true })
 }
 
-/** Shows the map alone, as large as the window allows. */
 export function openLargeMap() {
   openPage('map')
   goToPanel('map')
@@ -52,7 +51,7 @@ export function focusInside(panel: HTMLElement) {
     list.focus()
     return
   }
-  // Only for now: with a tabindex, every click into the panel would move the focus too.
+  // Temporary, because with a permanent tabindex every click into the panel would move the focus.
   panel.tabIndex = -1
   panel.focus()
   panel.addEventListener('blur', () => panel.removeAttribute('tabindex'), {

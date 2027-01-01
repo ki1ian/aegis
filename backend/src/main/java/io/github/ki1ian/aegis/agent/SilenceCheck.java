@@ -9,10 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Looks for agents that have gone quiet. An agent that crashed cannot report it, so someone has to
- * notice the silence.
- */
+/** Looks for agents that have gone quiet, because a crashed agent cannot report it. */
 @Component
 public class SilenceCheck {
 

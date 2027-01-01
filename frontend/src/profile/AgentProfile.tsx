@@ -18,7 +18,6 @@ import { ConnectionArc } from './ConnectionArc.tsx'
 import { allSubAgentsOf, connectionsOf } from './connections.ts'
 import { useAgentEvents } from './useAgentEvents.ts'
 
-/** Everything about the selected agent. */
 export function AgentProfile() {
   const selected = useSelection((selection) => selection.selected)
   const agent = useLive((live) =>
@@ -100,7 +99,6 @@ function Profile({ agent }: { agent: Agent }) {
           connections={connections}
           onChoose={(key) => {
             inspectAgent(key)
-            // The button that was pressed is gone now.
             profile.current!.focus()
           }}
         />

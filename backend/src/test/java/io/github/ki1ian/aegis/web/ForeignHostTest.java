@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 
-/** No address of the real server says anything to a website that borrowed this computer. */
+/** Every address refuses requests made under a foreign host name (DNS rebinding). */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Import(TestDatabase.class)
 @Tag("database")
@@ -46,7 +46,6 @@ class ForeignHostTest {
     assertThat(send(request, "localhost:" + port)).doesNotStartWith("HTTP/1.1 403");
   }
 
-  /** By hand, because Java's own client does not let a test choose the Host header. */
   private String send(String request, String host) throws IOException {
     try (var socket = new Socket("127.0.0.1", port)) {
       socket.setSoTimeout(5000);

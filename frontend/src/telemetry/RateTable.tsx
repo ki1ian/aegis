@@ -2,7 +2,7 @@ import type { RateProps } from './RateChart.tsx'
 import styles from './RateTable.module.css'
 import { describeMinute } from './words.ts'
 
-/** The numbers behind the chart, for whoever cannot see it or wants to know them exactly. */
+/** The data of the chart as a table. */
 export function RateTable({ minutes }: RateProps) {
   return (
     <details className={styles.table}>

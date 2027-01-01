@@ -28,7 +28,6 @@ import { telemetry } from '../test/telemetry.ts'
 import { fakeWindow } from '../test/window.ts'
 import { AgentProfile } from './AgentProfile.tsx'
 
-/** Stands in for the server. Each test says what it answers. */
 const server = vi.fn<(path: string, options: RequestInit) => unknown>()
 
 const requests = () =>
@@ -36,7 +35,6 @@ const requests = () =>
     [method, path, body].filter(Boolean).join(' '),
   )
 
-/** Draws the profile and waits for the first answer of the server. */
 async function show(key: string, agents: Agent[], events: StoredEvent[] = []) {
   applySnapshot({ agents, events })
   selectAgent(key)

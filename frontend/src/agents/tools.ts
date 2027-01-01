@@ -18,7 +18,7 @@ const TOOLS: Record<string, Tool> = {
 
 /** What to call the tool that an agent runs in, and how to draw it. */
 export function toolOf(source: string): Partial<Tool> & { label: string } {
-  // Not every name is a tool: "constructor" is also found in an object.
+  // An object also answers to inherited names, such as "constructor".
   return Object.hasOwn(TOOLS, source) ? TOOLS[source] : { label: source }
 }
 
@@ -30,7 +30,7 @@ export function lettersOf(source: string) {
     .toUpperCase()
 }
 
-/** A hexagon with a line from each corner past the middle, like the shutter of a camera. */
+/** A hexagon with a line from each corner past the middle, like a camera shutter. */
 function aperture(outer: number, inner: number) {
   const corners = [0, 60, 120, 180, 240, 300]
   const point = (radius: number, degrees: number) => {

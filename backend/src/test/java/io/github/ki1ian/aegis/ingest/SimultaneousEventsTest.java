@@ -19,7 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-/** Many senders at the same moment. Not transactional, so each event really is saved. */
+/** Not transactional, so that each event is really committed. */
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")

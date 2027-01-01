@@ -1,7 +1,6 @@
 import styles from './ToolSign.module.css'
 import { lettersOf, toolOf } from './tools.ts'
 
-/** Shows at a glance which tool an agent runs in. */
 export function ToolSign({ source }: { source: string }) {
   const { label, sign } = toolOf(source)
   return (

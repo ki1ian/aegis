@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")
-@Transactional // Each test's changes are rolled back, so tests cannot affect each other.
+@Transactional
 class DatabaseSchemaTest {
 
   private static final OffsetDateTime LONG_AGO = OffsetDateTime.parse("2020-01-01T00:00:00Z");

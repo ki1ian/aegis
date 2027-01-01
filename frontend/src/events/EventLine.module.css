@@ -8,7 +8,6 @@
   cursor: pointer;
 }
 
-/* The date needs more room */
 .line[data-dated] {
   grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 1.6fr);
 }
@@ -53,7 +52,6 @@
   font-weight: 600;
 }
 
-/* What happened gets a line of its own. */
 @container (width < 26rem) {
   .line {
     grid-template-columns: 6.75rem minmax(0, 1fr);

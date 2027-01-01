@@ -1,6 +1,5 @@
 import type { Agent } from '../api/types.ts'
 
-/** An agent at work, named after its key. */
 export function agent(key: string, changes: Partial<Agent> = {}): Agent {
   return {
     key,

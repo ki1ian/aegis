@@ -12,7 +12,7 @@ Parameters:
     Description: The repository that may deploy, as name@number/name@number
 
 Resources:
-  # AWS believes what GitHub says about its own workflows.
+  # Lets workflows log in with GitHub's identity tokens (OIDC) instead of a stored key.
   GitHub:
     Type: AWS::IAM::OIDCProvider
     Properties:
@@ -136,7 +136,7 @@ Resources:
       InstanceProfileName: aegis-demo-server
       Roles: [!Ref ServerRole]
 
-  # Terraform's notes about what it has created. They contain no secrets.
+  # Terraform's state. It contains no secrets.
   Notes:
     Type: AWS::S3::Bucket
     Properties:

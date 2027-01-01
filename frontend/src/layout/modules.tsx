@@ -11,14 +11,11 @@ import { openLargeMap } from './visit.ts'
 
 interface Module {
   title: string
-  /** A shorter title, so that all tabs fit on a phone. */
   tab: string
   content: ReactNode
-  /** A button next to the title. */
   action?: ReactNode
 }
 
-/** What each module is called and shows. */
 export const MODULES: Record<ModuleId, Module> = {
   attention: {
     title: 'Needs attention',

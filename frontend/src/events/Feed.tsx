@@ -7,7 +7,6 @@ import { useLive } from '../live/store.ts'
 import { EventLine } from './EventLine.tsx'
 import styles from './Feed.module.css'
 
-/** What happened last, newest first. It stands still while someone reads further down. */
 export function Feed() {
   const live = useLive((state) => state.events)
   const isLive = useLive((state) => state.connection === 'live')

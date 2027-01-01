@@ -8,7 +8,7 @@ terraform {
     }
   }
 
-  # Where Terraform remembers what it has created. The bucket is named when the workflow starts.
+  # The state. The workflow names the bucket when it starts.
   backend "s3" {
     key          = "demo.tfstate"
     use_lockfile = true

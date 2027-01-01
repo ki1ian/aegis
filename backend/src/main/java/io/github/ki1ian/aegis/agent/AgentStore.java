@@ -13,7 +13,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Reads and writes the {@code agents} table. */
 @Repository
 class AgentStore {
 
@@ -48,7 +47,7 @@ class AgentStore {
 
   /** The agent with everyone who works for it, and for them. Empty if there is no such agent. */
   List<Agent> findWithSubAgents(String key) {
-    // UNION leaves out who is already there, so agents that name each other as parent are no trap.
+    // UNION skips known rows, so agents that name each other as parent cannot cause a loop.
     return jdbc.sql(
             """
             WITH RECURSIVE family AS (
@@ -102,7 +101,6 @@ class AgentStore {
         .set();
   }
 
-  /** Adds the agent, or replaces its row if there is one. */
   void save(Agent agent) {
     jdbc.sql(
             """
@@ -160,7 +158,6 @@ class AgentStore {
     return keys.size();
   }
 
-  /** Deletes these agents with the names people gave them. */
   void delete(List<String> keys) {
     jdbc.sql("DELETE FROM agents WHERE agent_key IN (:keys)").param("keys", keys).update();
     jdbc.sql("DELETE FROM agent_names WHERE agent_key IN (:keys)").param("keys", keys).update();

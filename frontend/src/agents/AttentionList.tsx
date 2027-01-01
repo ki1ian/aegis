@@ -13,7 +13,6 @@ import { StateLabel } from './StateLabel.tsx'
 import { isTrouble } from './states.ts'
 import { ToolSign } from './ToolSign.tsx'
 
-/** The agents that get no further without a person, most urgent first. */
 export function AttentionList() {
   const agentsByKey = useLive((live) => live.agents)
   const isLive = useLive((live) => live.connection === 'live')
@@ -58,7 +57,7 @@ interface LineProps {
   isTabStop: boolean
 }
 
-/** Drawn again only when something in it changes, because after an outage the list can be long. */
+/** Memoized, because the list can be long after an outage. */
 const Line = memo(function Line(props: LineProps) {
   const { agent, name, since, isSelected, isTabStop } = props
 

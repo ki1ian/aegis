@@ -11,7 +11,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Looks agents up for people, and remembers the names people give them. */
 @Repository
 public class AgentDirectory {
 
@@ -60,7 +59,6 @@ public class AgentDirectory {
     publisher.publishEvent(new AgentChanged(key));
   }
 
-  /** Goes back to the agent's own name. */
   void forgetChosenName(String key) {
     jdbc.sql("DELETE FROM agent_names WHERE agent_key = ?").param(key).update();
     publisher.publishEvent(new AgentChanged(key));

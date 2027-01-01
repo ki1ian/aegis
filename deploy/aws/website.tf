@@ -1,4 +1,4 @@
-# CloudFront is the front door: it gives the demo an https address and only lets reading through.
+# CloudFront gives the demo an https address and lets only read requests through.
 
 # Rule sets that AWS maintains
 data "aws_cloudfront_cache_policy" "never" {

@@ -48,7 +48,6 @@ class ActivityLog {
     timelineOf(agent.key()).add(agent.since(), agent.state() == AgentState.ACTIVE);
   }
 
-  /** They must not appear in the numbers of the last minutes either. */
   @TransactionalEventListener(fallbackExecution = true)
   synchronized void forget(AgentsDeleted deleted) {
     timelines.keySet().removeAll(deleted.keys());

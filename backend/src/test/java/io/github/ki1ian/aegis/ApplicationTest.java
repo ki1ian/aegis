@@ -9,7 +9,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 
-/** Smoke test: the Spring application starts with its default configuration. */
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")

@@ -20,7 +20,6 @@
 
 .plot {
   position: relative;
-  /* The lines at the top, the middle and the bottom */
   background:
     linear-gradient(var(--line-soft), var(--line-soft)) top / 100% 1px no-repeat,
     linear-gradient(var(--line-soft), var(--line-soft)) center / 100% 1px

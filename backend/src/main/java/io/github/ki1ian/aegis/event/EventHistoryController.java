@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
-/** Hands out the event log in pages. */
 @RestController
 class EventHistoryController {
 

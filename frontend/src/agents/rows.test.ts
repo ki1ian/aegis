@@ -6,7 +6,7 @@ import { boardRows, EARLIER_SESSIONS } from './rows.ts'
 /** The agents of these tests changed their state at 10:00. */
 const at = (time: string) => Date.parse(`2026-12-28T${time}Z`)
 
-/** The board as text, with two spaces for each step to the right. */
+/** The board as text, indented by two spaces per level. */
 function boardAt(
   time: string,
   agents: Agent[],

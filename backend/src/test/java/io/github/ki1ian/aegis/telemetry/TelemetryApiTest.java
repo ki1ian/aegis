@@ -61,7 +61,7 @@ class TelemetryApiTest {
 
   @Test
   void countsEventsByMinute() throws Exception {
-    send("10:00:00", "count:1", "agent.started"); // Just too old
+    send("10:00:00", "count:1", "agent.started");
     send("10:00:01", "count:1", "agent.heartbeat");
     send("10:13:30", "count:1", "agent.heartbeat");
     send("10:14:00", "count:1", "agent.heartbeat"); // One minute ago is not the last minute
@@ -96,7 +96,6 @@ class TelemetryApiTest {
   @Test
   void measuresAToolWhoseSenderDoesNotSayHowLongItTook() throws Exception {
     send("10:05:00", "tool:1", "tool.started", Map.of("tool", "Bash"));
-    // Another agent that uses the same tool must not get in the way.
     send("10:05:01", "tool:2", "tool.started", Map.of("tool", "Bash"));
     send("10:05:03", "tool:1", "tool.finished", Map.of("tool", "Bash"));
     send("10:05:09", "tool:2", "tool.finished", Map.of("tool", "Bash", "duration_ms", 100));
@@ -111,7 +110,7 @@ class TelemetryApiTest {
   void tellsHowMuchOfTheTimeAnAgentWasActive() throws Exception {
     send("10:03:00", "load:1", "task.started");
     send("10:06:00", "load:1", "task.completed");
-    send("09:59:00", "load:2", "tool.started"); // A long tool, and nothing since
+    send("09:59:00", "load:2", "tool.started");
 
     String numbers = numbers();
 

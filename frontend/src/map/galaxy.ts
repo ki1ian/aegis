@@ -2,10 +2,8 @@ import { squadsOf, type AgentRow } from '../agents/rows.ts'
 import type { Agent } from '../api/types.ts'
 import type { Box, Point } from './camera.ts'
 
-/** The place of an agent. */
 export interface Star extends Point {
   key: string
-  /** The agent it works for. */
   parent: string | null
   /** An agent with sub-agents is a little larger, and a sub-agent a little smaller. */
   size: number
@@ -20,7 +18,6 @@ export interface Cluster extends Point {
 
 export interface Galaxy {
   clusters: Cluster[]
-  /** Everything together. */
   box: Box
 }
 
@@ -28,7 +25,7 @@ interface Circle extends Point {
   radius: number
 }
 
-/** The angle that spreads points around a middle most evenly. Sunflowers use it for their seeds. */
+/** The golden angle, which spreads points around a center most evenly. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 /** Free space between two agents and between two squads. */
 const AGENT_GAP = 0.35

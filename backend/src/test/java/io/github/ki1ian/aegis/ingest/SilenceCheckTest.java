@@ -22,7 +22,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Time passes, nothing arrives, and the check notices. Uses the real limits. */
+/** Uses the limits from {@code application.properties}. */
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")

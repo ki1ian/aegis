@@ -10,7 +10,7 @@ export function fakeWindow({ width = 1440, dark = false } = {}) {
       const minWidth = query.match(/^\(min-width: (\d+)px\)$/)
       if (minWidth) return width >= Number(minWidth[1])
       if (query === '(prefers-color-scheme: dark)') return dark
-      // Nothing flies, so that a test does not have to wait.
+      // Reports reduced motion, so that tests do not wait for animations.
       if (query === '(prefers-reduced-motion: reduce)') return true
       throw new Error(`The fake window does not know ${query}`)
     },

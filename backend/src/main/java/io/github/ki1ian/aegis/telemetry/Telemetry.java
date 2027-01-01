@@ -5,7 +5,6 @@ import java.util.List;
 import tools.jackson.databind.PropertyNamingStrategies.SnakeCaseStrategy;
 import tools.jackson.databind.annotation.JsonNaming;
 
-/** How busy the agents are. */
 @JsonNaming(SnakeCaseStrategy.class)
 record Telemetry(
     @Schema(description = "How many minutes these numbers look back") int windowMinutes,

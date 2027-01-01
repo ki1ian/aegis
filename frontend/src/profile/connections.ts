@@ -10,7 +10,7 @@ export interface Connections {
 /** Everyone who works for this agent, and for them. */
 export function allSubAgentsOf(agent: Agent, agents: Record<string, Agent>) {
   const found = new Set([agent])
-  // The set grows while the loop goes through it, until nobody new turns up.
+  // The set grows during the loop, which ends once nobody new turns up.
   for (const { key } of found) {
     for (const other of Object.values(agents)) {
       if (other.parent_key === key && other.key !== agent.key) found.add(other)

@@ -216,7 +216,6 @@ class LiveStreamTest {
       lines = new BufferedReader(new InputStreamReader(body, StandardCharsets.UTF_8));
     }
 
-    /** Waits for the next message, which ends with an empty line. */
     Message next() throws IOException {
       String name = null;
       StringBuilder data = new StringBuilder();

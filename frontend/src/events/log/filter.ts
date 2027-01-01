@@ -1,6 +1,5 @@
 import { EVENT_TYPES } from '../words.ts'
 
-/** What someone chose in the form. */
 export interface Filter {
   text: string
   kind: keyof typeof KINDS
@@ -49,7 +48,6 @@ export const KINDS = {
 
 const MINUTE = 60_000
 
-/** How far to look back. */
 export const TIMES = {
   any: { label: 'Any time' },
   quarter: { label: 'Last 15 minutes', ms: 15 * MINUTE },
@@ -59,7 +57,6 @@ export const TIMES = {
   between: { label: 'Between two times' },
 }
 
-/** The filter as the server understands it. */
 export function toQuery(filter: Filter, now: number) {
   const query = new URLSearchParams()
   if (filter.text.trim()) query.set('text', filter.text.trim())

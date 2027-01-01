@@ -3,7 +3,6 @@ package io.github.ki1ian.aegis.agent;
 import java.util.List;
 import java.util.Set;
 
-/** Names for sessions that do not bring their own. */
 final class Callsigns {
 
   private static final List<String> WORDS =

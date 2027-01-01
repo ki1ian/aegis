@@ -5,7 +5,6 @@ import { useTelemetry } from './store.ts'
 import styles from './TelemetryPanel.module.css'
 import { describeToolTime } from './words.ts'
 
-/** How busy all agents are together. */
 export function TelemetryPanel() {
   const telemetry = useTelemetry((data) => data.telemetry)
   const failed = useTelemetry((data) => data.failed)

@@ -27,7 +27,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reading and renaming agents, from the request to the database and back. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)

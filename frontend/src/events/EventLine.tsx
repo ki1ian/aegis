@@ -5,7 +5,6 @@ import type { StoredEvent } from '../api/types.ts'
 import styles from './EventLine.module.css'
 import { describeEvent } from './words.ts'
 
-/** What the lines about these events stand out as. */
 const TONES: Record<string, 'trouble' | 'waiting' | 'detail'> = {
   'task.failed': 'trouble',
   'system.signal_lost': 'trouble',

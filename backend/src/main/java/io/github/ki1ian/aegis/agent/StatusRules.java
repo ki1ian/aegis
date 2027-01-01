@@ -4,8 +4,8 @@ import io.github.ki1ian.aegis.event.EventType;
 import java.time.Duration;
 
 /**
- * The rules that turn events, and silence, into a state. They only look at what they are given,
- * never at a clock or a database, so every combination is easy to test.
+ * Turns events and silence into a state. Pure functions, without a clock or a database, so that
+ * every combination can be tested.
  */
 final class StatusRules {
 

@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @TestPropertySource(properties = "ingestion.max-events-per-second=1")
 class EventFloodTest {
 
-  /** Time stands still, so the result does not depend on how fast the test runs. */
+  /** A fixed clock, so the result does not depend on the speed of the test. */
   @TestConfiguration
   static class StoppedClock {
     @Bean

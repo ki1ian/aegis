@@ -1,7 +1,4 @@
-/**
- * Random choices that can be repeated: the same seed always gives the same choices.
- * (JavaScript's own Math.random cannot do that. This is the well-known "mulberry32".)
- */
+/** Seeded random choices (mulberry32), because Math.random cannot be repeated. */
 export function createRandom(seed) {
   let state = seed
 

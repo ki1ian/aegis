@@ -41,7 +41,7 @@ class LiveStream {
   private final Set<String> changedAgents = ConcurrentHashMap.newKeySet();
   private final Queue<Viewer> newViewers = new ConcurrentLinkedQueue<>();
 
-  // Everyone who is connected, only to count them.
+  // Every open connection, for the limit
   private final Set<Viewer> connected = new HashSet<>();
 
   // Only used by publish(), which never runs twice at once.
@@ -91,7 +91,7 @@ class LiveStream {
     changedAgents.add(change.key());
   }
 
-  /** An update can only add and change agents. A new snapshot replaces them all. */
+  /** Updates can only add and change agents, so a deletion needs a new snapshot. */
   @TransactionalEventListener(fallbackExecution = true)
   void remember(AgentsDeleted unused) {
     startOver = true;

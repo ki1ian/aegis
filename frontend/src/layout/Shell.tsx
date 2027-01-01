@@ -4,7 +4,6 @@ import { Panel } from './Panel.tsx'
 import styles from './Shell.module.css'
 import { TabbedPanel } from './TabbedPanel.tsx'
 
-/** Arranges the modules for the width of the window. */
 export function Shell() {
   const layout = useLayout()
 

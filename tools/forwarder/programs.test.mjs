@@ -1,4 +1,3 @@
-/** Starts the two programs for real, against a stand-in for the server. */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import {
@@ -43,7 +42,6 @@ beforeEach(() => {
   answer = answerWith(201)
 })
 
-/** Runs a program to its end. */
 function run(program, { args = [], ...options } = {}) {
   const path = fileURLToPath(new URL(program, import.meta.url))
   return start(process.execPath, [path, ...args], options)

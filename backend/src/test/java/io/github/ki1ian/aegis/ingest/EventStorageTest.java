@@ -16,7 +16,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
-/** What ends up in a real database after an event is received. */
 @SpringBootTest
 @Import(TestDatabase.class)
 @Tag("database")

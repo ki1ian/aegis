@@ -20,7 +20,6 @@ export function attentionList(agents: Agent[]): Agent[] {
   })
 }
 
-/** What happened to an agent on the list, in words. */
 export function attentionReason({ state, waiting_tool }: Agent) {
   if (state === 'fault') return 'Its task failed'
   if (state === 'lost_signal') return 'Went silent during a task'
