@@ -146,7 +146,9 @@ function Board({ rows, toggle }: BoardProps) {
           <div role="row" aria-rowindex={1} className={styles.columns}>
             <span role="columnheader">Callsign</span>
             <span role="columnheader">Status</span>
-            <span role="columnheader">For</span>
+            <span role="columnheader" className={styles.since}>
+              For
+            </span>
             <span
               role="columnheader"
               className={styles.load}
@@ -326,7 +328,9 @@ function AgentLine({ row, now, isTabStop }: AgentLineProps) {
       <span role="cell">
         <StateLabel state={agent.state} />
       </span>
-      <span role="cell">{timeSince(agent.state_since, now)}</span>
+      <span role="cell" className={styles.since}>
+        {timeSince(agent.state_since, now)}
+      </span>
       <span
         role="cell"
         className={styles.load}

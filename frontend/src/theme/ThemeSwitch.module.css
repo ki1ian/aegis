@@ -5,15 +5,6 @@
   border: 1px solid var(--line);
 }
 
-/* For screen readers only: the three names already say what the control is. */
-.legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .option {
   position: relative;
   display: grid;
@@ -36,6 +27,7 @@
   background: var(--text);
   color: var(--page);
   font-weight: 600;
+  forced-color-adjust: none;
 }
 
 .option:has(:focus-visible) {

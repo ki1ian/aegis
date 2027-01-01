@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import styles from './App.module.css'
+import { AttentionNews } from './agents/AttentionNews.tsx'
 import { Footer } from './commands/Footer.tsx'
 import { DemoBanner } from './demo/DemoBanner.tsx'
 import { useAskIfDemo } from './demo/demo.ts'
@@ -43,6 +44,7 @@ export default function App() {
         <Clock className={styles.clock} />
         <ThemeSwitch {...theme} />
       </header>
+      <AttentionNews />
       <DemoBanner />
       {page === 'map' ? <MapPage /> : <Shell />}
       <Footer {...theme} />

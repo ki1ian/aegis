@@ -118,7 +118,7 @@ export function CommandBar({ commands, ref }: CommandBarProps) {
 
   return (
     <div className={styles.bar}>
-      <label htmlFor={id} className={styles.label}>
+      <label htmlFor={id} className="spoken">
         Find an agent or a command
       </label>
       <input
